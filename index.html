@@ -1,535 +1,1134 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Neuro Check">
-  <meta name="theme-color" content="#0e1e38">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192.svg">
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
-  <title>CNSC Neurologic Exam v3</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body,#root{height:100%;background:#060b14}
-    body{font-family:'Pretendard','Noto Sans KR',-apple-system,sans-serif;color:#dde4ee;overflow-x:hidden}
-    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1a3050;border-radius:2px}
-    select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%234a6080' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px!important}
-    @supports(padding:env(safe-area-inset-bottom)){.bottom-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}}
-    @supports(padding:env(safe-area-inset-top)){.top-safe{padding-top:calc(12px + env(safe-area-inset-top))!important}}
-    @media screen and (display-mode:standalone){.top-safe{padding-top:max(48px, calc(12px + env(safe-area-inset-top, 44px)))!important}}
-    .tag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;margin-left:4px;vertical-align:middle}
-    .tag-snubh{background:#0d2818;color:#4caf7a;border:1px solid #1a4030}
-    .tag-opt{background:#1a1008;color:#c09040;border:1px solid #3a2818}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Neuro Check">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d131c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" media="print" onload="this.media='all'">
+<title>신경학적 검진 v4</title>
+<script>try{var t=localStorage.getItem("neuro-exam-v4-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{
+  --bg:#f3f5f8;--surface:#ffffff;--surface-2:#f5f7fa;--surface-3:#e8ecf1;
+  --border:#d6dce4;--border-strong:#8691a1;
+  --text:#17202b;--text-2:#3c4858;--text-3:#5b6777;
+  --accent:#1d5bbf;--accent-weak:#e6eefb;--accent-border:#9dbbec;
+  --ok:#17724a;--ok-weak:#e3f3ea;--ok-border:#8fcaa9;
+  --abn:#b03f12;--abn-weak:#fdece4;--abn-border:#eaa585;
+  --warn:#7a5800;--warn-weak:#fff3d1;--warn-border:#e0c060;
+  --danger:#b42318;--danger-weak:#fdecea;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);
+  --scrim:rgba(12,18,28,.45);
+  --mono:"D2Coding","Consolas","Menlo","Malgun Gothic",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d131c;--surface:#151d29;--surface-2:#1b2533;--surface-3:#243041;
+  --border:#2a374a;--border-strong:#5d6d82;
+  --text:#e7edf4;--text-2:#b4c0ce;--text-3:#8f9cad;
+  --accent:#73a9ff;--accent-weak:#1a2c47;--accent-border:#35548a;
+  --ok:#5ec691;--ok-weak:#14301f;--ok-border:#2f6b4a;
+  --abn:#ff9b6e;--abn-weak:#3a2017;--abn-border:#7a3d22;
+  --warn:#e9c467;--warn-weak:#33290f;--warn-border:#6d5823;
+  --danger:#ff8a80;--danger-weak:#3a1b1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3);--scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d131c;--surface:#151d29;--surface-2:#1b2533;--surface-3:#243041;
+  --border:#2a374a;--border-strong:#5d6d82;
+  --text:#e7edf4;--text-2:#b4c0ce;--text-3:#8f9cad;
+  --accent:#73a9ff;--accent-weak:#1a2c47;--accent-border:#35548a;
+  --ok:#5ec691;--ok-weak:#14301f;--ok-border:#2f6b4a;
+  --abn:#ff9b6e;--abn-weak:#3a2017;--abn-border:#7a3d22;
+  --warn:#e9c467;--warn-weak:#33290f;--warn-border:#6d5823;
+  --danger:#ff8a80;--danger-weak:#3a1b1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3);--scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{flex-shrink:0}
+
+/* header */
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+@supports (backdrop-filter:blur(8px)){.top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.3) blur(10px)}}
+.top-in{max-width:1180px;margin:0 auto;padding:6px 16px 0}
+.top-row{display:flex;align-items:center;gap:6px;min-height:48px}
+.brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.brand-t{font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.ver{font-size:12px;font-weight:700;color:var(--text-3);background:var(--surface-3);padding:2px 8px;border-radius:999px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);font-size:15px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn.icon{width:40px;padding:0}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--text-2)}
+.btn.danger{color:var(--danger)}
+.btn.danger-fill{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn.danger-fill{color:#0d131c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn.danger-fill{color:#0d131c}}
+.btn.copied{background:var(--ok);border-color:var(--ok)}
+.btn.block{width:100%;min-height:48px;font-size:16px;margin-top:12px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:2px -4px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:40px;padding:0 10px;border-radius:10px 10px 0 0;font-size:15px;font-weight:700;color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.tab:hover{background:var(--surface-3)}
+.tab .st{font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:var(--warn);background:var(--warn-weak)}
+.tab .st.done{color:var(--ok);background:var(--ok-weak);padding:0 3px}
+.prog{height:3px;background:var(--surface-3)}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s ease}
+@media (max-width:400px){.ver{display:none}.brand-t{font-size:16px}.top-row .btn{padding:0 10px;font-size:14px}.top-row .btn.icon{padding:0;width:36px}.tab{font-size:14px;padding:0 6px}}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;padding:14px 16px 132px}
+.form{max-width:680px;margin:0 auto;width:100%}
+.side{display:none}
+@media (min-width:1080px){
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:start;padding-bottom:40px}
+  .form{margin:0}
+  .side{display:block;position:sticky;top:112px}
+  .side .emr-pre{max-height:calc(100vh - 330px)}
+  .bbar{display:none!important}
+  .toast{bottom:24px!important}
+}
+
+/* quick + summary */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.qbtn{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);display:flex;flex-direction:column;gap:2px;min-height:60px;transition:background-color .15s ease,border-color .15s ease}
+.qbtn b{font-size:15px;font-weight:800}
+.qbtn span{font-size:12.5px;color:var(--text-3);line-height:1.35}
+.qbtn.on{border-color:var(--accent);background:var(--accent-weak)}
+.qbtn.on b{color:var(--accent)}
+.sum{background:var(--surface);border:1px solid var(--abn-border);border-radius:16px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.sum-h{font-size:15px;font-weight:800;color:var(--abn);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:4px 10px;border-radius:999px;background:var(--abn-weak);color:var(--abn);font-size:14px;font-weight:700;border:1px solid var(--abn-border);text-align:left}
+.chip small{color:var(--text-3);font-weight:800;margin-right:5px;font-size:12px}
+.chip.warn{background:var(--warn-weak);color:var(--warn);border-color:var(--warn-border)}
+.warn-list{margin-top:10px;display:grid;gap:6px}
+.warn-item{font-size:14px;color:var(--warn);background:var(--warn-weak);border:1px solid var(--warn-border);border-radius:10px;padding:7px 10px;font-weight:600;line-height:1.45}
+
+/* cards & items */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px;scroll-margin-top:110px;overflow:hidden;overflow:clip}
+.card-h{display:flex;align-items:center;gap:8px;padding:14px 16px 8px;width:100%;text-align:left}
+.card-h h2{font-size:18px;font-weight:800;flex:1}
+.card-h.toggle{min-height:56px;padding-bottom:14px}
+.card-note{margin:0 16px 8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--text-3)}
+.chev{display:inline-grid;transition:transform .18s ease;color:var(--text-3)}
+.chev.open{transform:rotate(180deg)}
+.sec-stat{font-size:13px;font-weight:800;color:var(--warn);background:var(--warn-weak);padding:3px 10px;border-radius:999px}
+.sec-stat.done{color:var(--ok);background:var(--ok-weak)}
+.item{padding:12px 16px 14px;border-top:1px solid var(--border);scroll-margin-top:110px;position:relative}
+.card-h+.item{border-top:0}
+.item.child{border-top:0;padding-top:2px;padding-left:34px}
+.item.child::before{content:"";position:absolute;left:20px;top:2px;bottom:14px;width:2px;border-radius:2px;background:var(--border)}
+.item.is-abn{box-shadow:inset 4px 0 0 var(--abn)}
+.item.is-auto{box-shadow:inset 4px 0 0 var(--warn)}
+.item.flash{animation:flash 1.4s ease-out}
+.item-head{display:flex;align-items:center;gap:6px;min-height:32px;margin-bottom:8px}
+.item-label{font-size:15px;font-weight:700;line-height:1.3}
+.item.child .item-label{font-size:14px;color:var(--text-2)}
+.cn{font-size:12px;font-weight:700;color:var(--text-3);background:var(--surface-3);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.grow{flex:1}
+.icon-btn{width:40px;height:40px;margin:-6px -10px -6px 0;display:inline-grid;place-items:center;border-radius:10px;color:var(--text-3)}
+.icon-btn.on{color:var(--accent);background:var(--accent-weak)}
+.mini-btn{min-height:32px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;color:var(--text-3);border:1px dashed var(--border-strong);white-space:nowrap;flex-shrink:0}
+.item-head .cn{flex-shrink:0}
+.auto-chip{flex-shrink:0}
+.mini-btn.on{color:var(--accent);border:1px solid var(--accent-border);background:var(--accent-weak)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts.two{display:grid;grid-template-columns:1fr 1fr}
+.opt{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;text-align:center;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .08s ease}
+.opt:active{transform:scale(.97)}
+.opt.sel{font-weight:800;box-shadow:inset 0 0 0 1px currentColor}
+.opt.sel.k-ok{background:var(--ok-weak);border-color:var(--ok);color:var(--ok)}
+.opt.sel.k-abn{background:var(--abn-weak);border-color:var(--abn);color:var(--abn)}
+.opt.sel.k-neu{background:var(--accent-weak);border-color:var(--accent);color:var(--accent)}
+.opt.sel svg{animation:pop .16s ease-out}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pair-col{min-width:0;background:var(--surface-2);border-radius:12px;padding:8px}
+.pair-h{font-size:13px;font-weight:800;color:var(--text-3);margin:0 2px 6px;letter-spacing:.02em}
+.pair .opts{gap:6px}
+.pair .opt{flex:1 1 auto;padding:8px 8px;min-width:56px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tri .pair-col{padding:6px}
+.tri .opts{gap:4px}
+.tri .opt{padding:8px 0}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center}
+.rows.wide .row{grid-template-columns:118px 1fr}
+.row-h{font-size:14px;font-weight:800;color:var(--text-2)}
+.row .opt{padding:8px 10px;min-width:44px}
+.rows:not(.wide) .opts{flex-wrap:nowrap;gap:6px}
+.rows:not(.wide) .opt{flex:1 1 0;min-width:0;padding:8px 2px}
+@media (max-width:520px){.rows.wide .row{grid-template-columns:1fr;gap:4px}}
+.auto-chip{min-height:32px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:800;color:var(--warn);background:var(--warn-weak);border:1px solid var(--warn-border);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.emr-auto{display:flex;align-items:center;gap:8px}
+.emr-auto span{flex:1}
+.emr-auto button{min-height:32px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:800;color:var(--warn);background:var(--warn-weak);border:1px solid var(--warn-border)}
+.txt{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);font-size:16px;color:var(--text)}
+.txt::placeholder,.num input::placeholder{color:var(--text-3);opacity:1}
+.txt.note{margin-top:8px}
+.hint{font-size:13px;color:var(--text-3);margin-top:6px;line-height:1.45}
+.num{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:12px;padding:6px 10px}
+.num>span{font-size:13px;font-weight:800;color:var(--text-3)}
+.num input{flex:1;width:0;min-width:0;min-height:40px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);padding:6px 8px;font-size:16px;text-align:center;color:var(--text)}
+.num .unit{font-weight:600}
+.auto-badge{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--warn);background:var(--warn-weak);border:1px solid var(--warn-border);border-radius:8px;padding:3px 3px 3px 10px;margin-bottom:8px}
+.auto-badge span{flex:1}
+.auto-badge button{min-height:32px;padding:0 14px;border-radius:6px;background:var(--surface);border:1px solid var(--warn-border);font-weight:800;color:var(--warn)}
+.info{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);margin-bottom:10px;overflow:hidden;animation:fadeIn .16s ease-out}
+.info-sec{padding:10px 12px;border-top:1px solid var(--border)}
+.info-sec:first-child{border-top:0}
+.info-h{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:2px;letter-spacing:.02em}
+.info-sec.warn .info-h{color:var(--abn)}
+.info-b{font-size:14px;color:var(--text-2);white-space:pre-line;line-height:1.6}
+.fig{padding:10px 8px 6px;color:var(--text-2);background:var(--surface)}
+.fig svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+
+/* motor */
+.mgrid{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;align-items:center}
+.mh{font-size:13px;font-weight:800;color:var(--text-3);text-align:center}
+.mcell{min-height:64px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .12s ease,border-color .12s ease}
+.mcell small{font-size:12px;color:var(--text-3);font-weight:700}
+.mcell b{font-size:22px;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.mcell.act{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.mcell.ok b{color:var(--ok)}
+.mcell.abn b{color:var(--abn)}
+.mcell.empty b{color:var(--text-3);font-weight:600}
+.mpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mpick .opt{padding:8px 0;min-width:0}
+.mpick .opt.first{background:var(--accent-weak);border-color:var(--accent);color:var(--accent)}
+.mtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.mtools .opt{padding:8px 4px;font-size:14px}
+.mtools .opt.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:800}
+
+/* emr */
+.emr{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.emr-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.emr-h b{font-size:16px;font-weight:800;flex:1}
+.emr-h span{font-size:12.5px;color:var(--text-3);font-weight:700}
+.emr-miss{background:var(--warn-weak);border:1px solid var(--warn-border);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.emr-miss-h{font-size:13px;font-weight:800;color:var(--warn);margin-bottom:6px}
+.emr-miss .chip{min-height:32px;font-size:13px}
+.emr-auto{font-size:13px;font-weight:700;color:var(--warn);margin-bottom:10px}
+.emr-pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre;overflow:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);max-height:56vh;-webkit-user-select:text;user-select:text}
+.emr-pre.empty{color:var(--text-3);font-family:inherit;white-space:normal}
+.emr-foot{font-size:12.5px;color:var(--text-3);margin-top:8px;text-align:center}
+
+/* bottom bar, sheet, dialog, toast */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border);display:flex;gap:10px}
+.bbar .btn{flex:1;min-height:48px;font-size:16px}
+.badge{font-size:12px;font-weight:800;color:var(--warn);background:var(--warn-weak);border-radius:999px;padding:1px 8px}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:80;animation:fade .15s ease-out}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;max-height:90vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:6px 12px calc(16px + env(safe-area-inset-bottom));animation:slideUp .22s cubic-bezier(.2,.8,.2,1)}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-left:4px}
+.sheet-top b{font-size:16px;font-weight:800}
+.dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:81;width:min(92vw,380px);background:var(--surface);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fade .15s ease-out}
+.dialog b{font-size:17px;font-weight:800;display:block;margin-bottom:6px}
+.dialog p{font-size:15px;color:var(--text-2);margin-bottom:16px}
+.dialog-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dialog-btns .btn{min-height:46px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:10px;background:var(--text);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:toastIn .18s ease-out}
+.toast span{padding:4px 0}
+.toast button{min-height:36px;padding:0 12px;border-radius:8px;font-weight:800;color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent);white-space:nowrap}
+.foot{font-size:13px;color:var(--text-3);text-align:center;padding:6px 0 20px;line-height:1.7}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastIn{from{transform:translate(-50%,10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{background:var(--accent-weak)}100%{background:transparent}}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <div id="root"></div>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script>
-"use strict";
-const e=React.createElement,{useState,useCallback,useMemo}=React;
+<noscript><p style="padding:24px">이 앱은 JavaScript가 필요합니다.</p></noscript>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
 
-// ═══════════════════════════════════════════════
-//  SECTIONS DATA — based on SNUBH 정우진 NP lecture
-// ═══════════════════════════════════════════════
-const SECTIONS=[
-{id:"mse",title:"1. MSE",required:true,items:[
-  {id:"consciousness",label:"의식수준",type:"select",options:["Alert","Drowsy","Stupor","Semi-coma","Coma"],normal:"Alert",
-    info:{meaning:"ARAS와 대뇌 피질의 각성 기능. GCS Eye만으로도 1차 사정 가능.",method:"청각자극(정상→큰 목소리) → 촉각자극(약한→통증)",detail:"Alert: 자발적 각성, O-C 가능\nDrowsy: 자극 시 각성, 곧 졸림. O-C 가능\nStupor: 자발적 운동은 있으나 O-C 불가. 통증에 localize/withdrawal\nSemi-coma: 자발적 운동 없음. 통증에 flexion/extension reflex\nComa: 자발적 운동 없음. 반응 거의 없음. DTR/corneal/light reflex 소실",abnormal:"Stupor↔Semi-coma 구분: 자발적 운동 유무 + localization vs flexion/extension"}},
-  {id:"sedation",label:"Sedation 상태",type:"select",options:["None","Light sedation","Full sedation"],normal:"None",
-    info:{meaning:"진정 약물 사용 시 의식수준 해석에 반드시 반영해야 함.",method:"약물명+용량 괄호 기록. 예: Drowsy mentality (on Dex 0.2)\nFull sedation → MSE: full sedation status (Rocuronium 0.3, Propofol 3)",abnormal:"Light sedation인데 Semi-coma → 약물만으로 설명 안 됨, 추가 평가 필요!"}},
-  {id:"sedation_detail",label:"진정 약물/용량",type:"text",placeholder:"예: Dex 0.2, Propofol 3",normal:"",condition:"sedation"},
-  {id:"gcs_e",label:"GCS - Eye",type:"select",options:["E4 (자발적)","E3 (소리에)","E2 (통증에)","E1 (없음)"],normal:"E4 (자발적)",
-    info:{meaning:"개안 반응. 가장 BEST 점수를 줘야 함.",method:"정상 목소리 → 큰 목소리 → 어깨 흔들기 → 통증자극 순서로 자극 강도 올리기"}},
-  {id:"gcs_v",label:"GCS - Verbal",type:"select",options:["V5 (지남력 정상)","V4 (혼돈 대화)","V3 (부적절한 단어)","V2 (신음소리)","V1 (없음)","VT (기관삽관)"],normal:"V5 (지남력 정상)",
-    info:{meaning:"언어 반응. 인튜베이션 시 VT로 기록.",detail:"V5: 지남력 정상\nV4: 혼돈 대화 (알아들을 수 없는 말)\nV3: 부적절한 단어\nV2: 신음소리 ('으', '아')\nV1: 무반응\nVT: 기관삽관 상태"}},
-  {id:"gcs_m",label:"GCS - Motor",type:"select",options:["M6 (명령 수행)","M5 (통증 위치 인식)","M4 (회피 반응)","M3 (이상 굴곡)","M2 (이상 신전)","M1 (없음)"],normal:"M6 (명령 수행)",
-    info:{meaning:"운동 반응. 가장 BEST(좋은 쪽) 점수를 기록.",detail:"M6: Obey command\nM5: Localizing pain (통증 부위로 손이 감)\nM4: Normal flexion/Withdrawal\nM3: Abnormal flexion (decorticate)\nM2: Extension (decerebrate)\nM1: None"}},
-  {id:"obey_command",label:"O-C 단계",type:"select",options:["3-step 가능","2-step 가능","1-step 가능","불가"],normal:"3-step 가능",
-    info:{meaning:"명령 수행 능력의 세분화. 전두엽 기능+이해력 종합 평가.",method:"1-step: '눈 감아보세요' (단순 지시 1개)\n2-step: '눈 감고 팔 들어보세요' (2가지 동작)\n3-step: '눈 감고 혀 내밀고 손 들어보세요' (3가지 동작)",abnormal:"O-C 기능 저하 추적이 중요. 이전과 비교하여 단계 변화 확인."}},
-  {id:"orientation_t",label:"Orientation - Time",type:"toggle",normal:true,
-    info:{meaning:"가장 먼저 소실, 가장 늦게 회복. 년/월/일/요일 확인.",method:"\"오늘 몇 년도, 몇 월, 며칠이에요?\" — 정확한 답변 기록 가능\n(예: 2026년 3월은 아는데 날짜 모름 → 부분 소실 기록)"}},
-  {id:"orientation_p",label:"Orientation - Place",type:"toggle",normal:true,
-    info:{meaning:"장소 지남력. 병원 이름까지 정확히 확인.",method:"\"여기 어디예요? 집이에요, 병원이에요?\" → 병원이면 \"어느 병원이에요?\"\n※ 다른 병원 이름 대면 place 저하 (익숙한 곳으로 대답하는 경향)"}},
-  {id:"orientation_person",label:"Orientation - Person",type:"toggle",normal:true,
-    info:{meaning:"가장 늦게 소실. 본인 이름, 나이 확인.",method:"\"성함이 어떻게 되세요? 나이가 어떻게 되세요?\""}},
-  {id:"language",label:"Language Function",type:"select",options:["Intact","Dysarthria","Aphasia","Only sounds","Hoarseness","Mute","Intubated state"],normal:"Intact",
-    info:{meaning:"Dysarthria 유무 먼저 확인 → Aphasia 있으면 세부 평가.",method:"1) Dysarthria 유무 먼저\n2) Only sounds: 신음만 가능\n3) Hoarseness: 신경 눌려서 쉰 목소리\n4) Aphasia → 아래 F/C/R/N으로 세부 평가\n5) Intubated → 'intubated state'로 기록"}},
-  {id:"lang_fluency",label:" ↳ Fluency (유창성)",type:"toggle",normal:true,condition:"aphasia",
-    info:{meaning:"유창하게 말하는지. Broca(비유창) vs Wernicke(유창하나 엉뚱한 말)"}},
-  {id:"lang_comprehension",label:" ↳ Comprehension (이해력)",type:"toggle",normal:true,condition:"aphasia",
-    info:{meaning:"말을 이해하는지. Wernicke → 이해력 저하 두드러짐."}},
-  {id:"lang_repetition",label:" ↳ Repetition (따라말하기)",type:"select",options:["(+) 가능","(±) 부분 가능","(-) 불가"],normal:"(+) 가능",condition:"aphasia",
-    info:{meaning:"7음절 테스트: '분당서울대병원' 따라하기.",method:"따라하기 가능 → (+)\n3음절까지만 → (±) 3음절 이상 불가\n5음절까지 가능 → (±) 7음절 이상 불가\n전혀 불가 → (-)"}},
-  {id:"lang_repetition_detail",label:" ↳ Repetition 세부",type:"text",placeholder:"예: 5음절까지 가능, 7음절 이상 불가",normal:"",condition:"aphasia"},
-  {id:"lang_naming",label:" ↳ Naming (이름대기)",type:"toggle",normal:true,condition:"aphasia",
-    info:{meaning:"물건 이름 대기. 시계, 핸드폰 등 쉬운 것으로. 절대 어려운 것 물어보면 안 됨!"}},
+<!-- ═══ 데이터 · EMR 출력 생성 (React 없이 동작 — 출력 대조 테스트가 이 블록만 불러 씀) ═══ -->
+<script id="core">
+"use strict";
+// SECTIONS DATA — based on SNUBH 정우진 NP lecture
+// 값은 영문 코드로 저장하고, 화면 글자(l)와 EMR 출력 문구는 따로 둔다.
+// → 화면 글자를 고쳐도 EMR 출력은 바뀌지 않는다. 출력은 genEMR()에서만 만든다.
+var APP_VERSION = "4.0";
+
+function O(v, l, k) { return { v: v, l: l, k: k || "ok" }; }
+function has(v, k) { var x = v[k]; return x !== undefined && x !== null && x !== ""; }
+function tx(v, k) { return has(v, k) ? String(v[k]).trim() : ""; }
+function num(s) { if (s === undefined || s === null || s === "") return null; var n = parseFloat(String(s).replace(",", ".")); return isNaN(n) ? null : n; }
+var DEEP = ["drowsy~stupor", "stupor", "semicoma", "coma"];
+function deep(v) { return DEEP.indexOf(v.cons) >= 0 || v.obey === "0" || v.sed === "full"; }
+function aph(v) { return v.lang === "aphasia"; }
+
+var PM = [O("+", "(+)"), O("-", "(-)", "abn")];
+var PMU = [O("+", "(+)"), O("-", "(-)", "abn"), O("uc", "UC", "neu")];
+var DEV = [O("neg", "(-)"), O("rt", "Rt로 편위", "abn"), O("lt", "Lt로 편위", "abn"), O("uc", "Uncheckable", "neu")];
+
+var SECTIONS = [
+{ id: "mse", title: "1. MSE", nav: "MSE", items: [
+  { id: "cons", t: "choice", label: "의식수준", short: "MSE", req: true,
+    opts: [O("alert", "Alert"), O("alert~drowsy", "Alert~Drowsy", "abn"), O("drowsy", "Drowsy", "abn"), O("drowsy~stupor", "Drowsy~Stupor", "abn"), O("stupor", "Stupor", "abn"), O("semicoma", "Semi-coma", "abn"), O("coma", "Coma", "abn")],
+    normal: function (v) { return deep(v) ? undefined : "alert"; },
+    note: { k: "cons_note", ph: "예: MRI f/u하며 midazolam 투약한 상태", hint: "의식수준 뒤 괄호 안에 들어감" },
+    info: { meaning: "ARAS와 대뇌 피질의 각성 기능. GCS Eye만으로도 1차 사정 가능.",
+      method: "청각자극(정상→큰 목소리) → 촉각자극(약한→통증) 순서로 자극을 올림.\n두 단계 사이면 범위로 고름 (예: Alert~Drowsy).\n기록: alert mentality, 3 step o-c possible",
+      detail: "Alert: 자발적 각성, O-C 가능\nDrowsy: 자극 시 각성, 곧 졸림. O-C 가능\nStupor: 자발적 운동은 있으나 O-C 불가. 통증에 localize/withdrawal\nSemi-coma: 자발적 운동 없음. 통증에 flexion/extension reflex\nComa: 자극에 개안·운동 반응 없음. 뇌간반사는 원인에 따라 남아 있을 수 있음",
+      abnormal: "Stupor↔Semi-coma 구분: 자발적 운동 유무 + localization vs flexion/extension" } },
+  { id: "sed", t: "choice", label: "Sedation", short: "Sedation",
+    opts: [O("none", "없음"), O("light", "Light sedation", "neu"), O("full", "Full sedation", "neu")], normal: "none",
+    info: { meaning: "진정 약물 사용 시 의식수준 해석에 반드시 반영.",
+      method: "약물명+용량을 적으면 괄호로 기록\n예: drowsy mentality (on Dex 0.2)\nFull sedation → MSE: full sedation status (Rocuronium 0.3, Propofol 3)",
+      abnormal: "Light sedation인데 Semi-coma → 약물만으로 설명 안 됨, 추가 평가 필요" } },
+  { id: "sed_drug", t: "text", label: "진정 약물/용량", child: true, ph: "예: Dex 0.2, Propofol 3", show: function (v) { return v.sed === "light" || v.sed === "full"; } },
+  { id: "obey", t: "choice", label: "O-C (명령 수행)", short: "O-C",
+    opts: [O("3", "3 step"), O("2", "2 step", "abn"), O("1", "1 step", "abn"), O("yes", "가능 (단계 미확인)"), O("0", "불가", "abn")],
+    normal: function (v) { return deep(v) ? undefined : "3"; },
+    info: { meaning: "명령 수행 능력의 세분화. 전두엽 기능+이해력 종합 평가.",
+      method: "1-step: '눈 감아보세요'\n2-step: '눈 감고 팔 들어보세요'\n3-step: '눈 감고 혀 내밀고 손 들어보세요'\n기록: MSE 줄 뒤에 '3 step o-c possible'",
+      abnormal: "O-C 기능 저하 추적이 중요. 이전과 비교하여 단계 변화 확인." } },
+  { id: "gcs", t: "rows", label: "GCS (선택)", short: "GCS", hint: "입력했을 때만 기록에 들어감",
+    rows: [
+      { k: "gcs_e", l: "E", opts: [O("E4", "4"), O("E3", "3", "abn"), O("E2", "2", "abn"), O("E1", "1", "abn")] },
+      { k: "gcs_v", l: "V", opts: [O("V5", "5"), O("V4", "4", "abn"), O("V3", "3", "abn"), O("V2", "2", "abn"), O("V1", "1", "abn"), O("VT", "T", "neu")] },
+      { k: "gcs_m", l: "M", opts: [O("M6", "6"), O("M5", "5", "abn"), O("M4", "4", "abn"), O("M3", "3", "abn"), O("M2", "2", "abn"), O("M1", "1", "abn")] }],
+    info: { meaning: "각 항목에서 가장 좋은 반응(BEST)을 기록.",
+      method: "E: 정상 목소리 → 큰 목소리 → 어깨 흔들기 → 통증자극 순서로 자극 강도를 올림",
+      detail: "E4 자발적 · E3 소리에 · E2 통증에 · E1 없음\nV5 지남력 정상 · V4 혼돈 대화(문장은 되나 지남력 틀림) · V3 부적절한 단어 · V2 이해할 수 없는 소리(신음) · V1 없음 · VT 기관삽관\nM6 명령 수행 · M5 통증 위치 인식(localize) · M4 회피(withdrawal) · M3 이상 굴곡(decorticate) · M2 신전(decerebrate) · M1 없음" } },
+  { id: "orient", t: "tri", label: "Orientation T/P/P", short: "T/P/P", keys: ["or_t", "or_p", "or_pp"], sub: ["Time", "Place", "Person"], req: true,
+    normal: function (v) { return deep(v) ? undefined : "+"; },
+    info: { meaning: "Time이 가장 먼저 소실·가장 늦게 회복. Person이 가장 늦게 소실.",
+      method: "Time: \"오늘 몇 년도, 몇 월, 며칠이에요?\"\nPlace: \"여기 어디예요?\" → 병원이면 \"어느 병원이에요?\" (다른 병원 이름을 대면 place 저하)\nPerson: \"성함이 어떻게 되세요? 나이는요?\"\n환자 답변은 아래 칸에 적으면 기록에 인용됨" } },
+  { id: "or_quote", t: "text", label: "지남력 답변 인용 (선택)", child: true, ph: "이름/장소/날짜 순서로", hint: "기록에 \"…\"로 들어감 · 이 기기에 저장하지 않음" },
+  { id: "lang", t: "choice", label: "Language function", short: "Language", req: true,
+    opts: [O("intact", "Intact"), O("dysarthria", "Dysarthria", "abn"), O("aphasia", "Aphasia", "abn"), O("sound", "sound만 가능", "abn"), O("hoarse", "Hoarseness", "abn"), O("mute", "Mute", "abn"), O("intub", "Intubated", "neu")],
+    normal: function (v) { return deep(v) ? undefined : "intact"; },
+    note: { k: "lang_note", ph: "예: fluency 저하(sleep tendency) / (자극시)" },
+    info: { meaning: "Dysarthria 유무 먼저 확인 → Aphasia 있으면 세부 평가.",
+      method: "1) Dysarthria 유무 먼저\n2) sound만 가능: 신음만 가능\n3) Hoarseness: 신경 눌려서 쉰 목소리\n4) Aphasia → 아래 Fluency/Comprehension/Repetition/Naming으로 세부 평가\n5) Intubated → 'intubated state'로 기록" } },
+  { id: "lang_flu", t: "choice", label: "Fluency (유창성)", child: true, opts: PM, show: aph, req: true,
+    info: { meaning: "유창하게 말하는지. Broca(비유창) vs Wernicke(유창하나 엉뚱한 말)" } },
+  { id: "lang_comp", t: "choice", label: "Comprehension (이해력)", child: true, opts: PM, show: aph, req: true,
+    info: { meaning: "말을 이해하는지. Wernicke → 이해력 저하 두드러짐." } },
+  { id: "lang_rep", t: "choice", label: "Repetition (따라말하기)", child: true, opts: [O("+", "(+)"), O("partial", "부분 가능", "abn"), O("-", "(-)", "abn")], show: aph, req: true,
+    note: { k: "lang_rep_d", ph: "예: 5음절까지 가능, 7음절 이상 불가" },
+    info: { meaning: "7음절 테스트: '분당서울대병원' 따라하기.", method: "따라하기 가능 → (+)\n3음절까지만 / 5음절까지 → 부분 가능 (비고에 음절 수)\n전혀 불가 → (-)" } },
+  { id: "lang_name", t: "choice", label: "Naming (이름대기)", child: true, opts: PM, show: aph, req: true,
+    info: { meaning: "물건 이름 대기. 시계, 핸드폰 등 쉬운 것으로. 절대 어려운 것 물어보면 안 됨!" } }
 ]},
-{id:"cne",title:"2. CNE",required:true,items:[
-  {id:"pupil_shape",label:"Pupil Shape",cn:"CN II,III",type:"select",options:["Isocoric","Anisocoric (Lt>Rt)","Anisocoric (Rt>Lt)","Irregular"],normal:"Isocoric",
-    info:{meaning:"동공 대칭 여부. 뇌압상승의 조기 징후.",abnormal:"일측 산동 + 대광반사 소실 → uncal herniation!"}},
-  {id:"pupil_size",label:"Pupil Size (mm)",cn:"CN II,III",type:"text",placeholder:"예: 3/3",normal:""},
-  {id:"light_reflex_l",label:"Light Reflex - Lt",cn:"CN II→III",type:"select",options:["Prompt","Sluggish","Fixed"],normal:"Prompt"},
-  {id:"light_reflex_r",label:"Light Reflex - Rt",cn:"CN II→III",type:"select",options:["Prompt","Sluggish","Fixed"],normal:"Prompt"},
-  {id:"npi",label:"NPi (Pupillometer)",cn:"CN II→III",type:"text",placeholder:"예: Rt 4.5 / Lt 4.1",normal:"",
-    info:{meaning:"동공 수축 정도 정량적 점수. Penlight 대광반사와 상호 보완.",method:"NPi 3.0~4.9: Normal/Brisk\nNPi <3.0: Abnormal/Sluggish\nNPi 0: Non-reactive\n좌우 차이 ≥0.7 → 비정상",abnormal:"NPi 추세 변화가 중요. 떨어지는 추세 → 뇌압상승 조기 경고!"}},
-  {id:"eom",label:"EOM (안구운동)",cn:"CN III,IV,VI",type:"select",options:["Full range w/o nystagmus","Full range with nystagmus","Limitation (+)","Gaze preference (Lt)","Gaze preference (Rt)","Uncheckable → VOR 확인"],normal:"Full range w/o nystagmus",
-    info:{meaning:"O-C 되는 환자: '제 손 따라와보세요' → 좌우 위아래 6방향.\nO-C 안 되면 → VOR(Doll's eye)로 넘어가기.",detail:"Gaze preference ≠ Deviation!\nPreference: VOR로 교정 가능 → 대뇌 병변\nDeviation: VOR로 교정 안 됨 → 뇌간 병변",abnormal:"※ Fitting 환자 VOR 시 C-spine 주의!"}},
-  {id:"vor",label:"VOR (Doll's eye)",cn:"뇌간",type:"select",options:["해당없음 (EOM 가능)","Both intact (+/+)","Rt only (+/-)","Lt only (-/+)","Both absent (-/-)"],normal:"해당없음 (EOM 가능)",
-    info:{meaning:"O-C 불가 환자에서 뇌간 기능 평가. 머리를 빠르게 돌렸을 때 눈이 반대쪽을 향하면 정상.",method:"머리를 빠르게 좌우로 돌리기 → 눈이 반대방향으로 움직이면 intact\n양쪽 다 해보기. 한쪽만 될 수 있음.",abnormal:"양측 absent → 심한 뇌간 손상. Brain death 평가 항목."}},
-  {id:"vfd",label:"VFD (시야결손)",cn:"CN II",type:"select",options:["(-) 없음","(+) Lt VFD","(+) Rt VFD","(+) Lt homonymous hemianopia","Uncheckable"],normal:"(-) 없음",
-    info:{meaning:"Alert → Finger count test (4분면)\nO-C 불가 → Visual threatening\n※ 소리나 바람 나지 않게 주의!",method:"Finger count: '제 코만 보세요' → 한쪽 눈 가리고 4분면에서 손가락 수 물어보기\nVisual threatening: 바깥쪽에서 안쪽으로 위협 → 찡그림 반응 확인",detail:"바깥쪽(temporal)이 안 보이는 경우 흔함.\nHomonymous hemianopia: 양안의 같은 쪽 시야 소실"}},
-  {id:"vfd_method",label:" ↳ VFD 확인방법",type:"select",options:["Finger count test","Visual threatening","Uncheckable"],normal:"Finger count test"},
-  {id:"facial_expression",label:"Facial Expression",cn:"CN VII",type:"select",options:["Intact (대칭)","Lt central type weakness","Rt central type weakness","Lt peripheral type weakness","Rt peripheral type weakness","Uncheckable → pain grimace 확인"],normal:"Intact (대칭)",
-    info:{meaning:"Central: 이마 보존, 아래만 마비 → 반대쪽 대뇌\nPeripheral: 이마 포함 전체 → Bell's palsy/뇌간",method:"O-C 가능: '이 해보세요' → '눈 꽉 감아보세요' → '이마 주름 만들어보세요'\nO-C 불가: 통증 자극(목덜미 꼬집기, 인중 누르기) → grimace 대칭 관찰"}},
-  {id:"facial_sense",label:"Facial Sense (V1/V2/V3)",cn:"CN V",type:"select",options:["Symm, intact","Decreased (Lt)","Decreased (Rt)","Uncheckable"],normal:"Symm, intact",
-    info:{meaning:"O-C 가능한 환자에서만 정확. V1(이마)/V2(볼)/V3(턱) 좌우 비교.",method:"'오른쪽 왼쪽 똑같이 느껴지세요?' → '다르다'면 → '오른쪽 100%면 왼쪽 몇 %?'\nV1,2,3 따로 평가. 일관되지 않을 수 있음."}},
-  {id:"mastication",label:"Mastication (저작)",cn:"CN V",type:"select",options:["Intact","Weak","Uncheckable (식사 안 함)"],normal:"Intact",
-    info:{meaning:"식사하는 환자에서만 확인. 식사 안 하면 생략 가능.",method:"이 악물기, 씹는 기능 확인"}},
-  {id:"tongue",label:"Tongue Deviation",cn:"CN XII",type:"select",options:["(-) 없음","(+) Lt","(+) Rt","Uncheckable (intubated)"],normal:"(-) 없음",
-    info:{meaning:"혀는 damaged side로 편위. 인튜베이션 시 확인 불가.",method:"'혀 내밀어보세요, 좌우로 움직여보세요'"}},
-  {id:"uvula",label:"Uvular Deviation",cn:"CN IX,X",type:"select",options:["(-) 없음","(+) Lt","(+) Rt","Uncheckable (intubated)"],normal:"(-) 없음",
-    info:{meaning:"목젖은 strong side(정상쪽)로 편위! (혀와 반대 방향 규칙)",method:"'아~ 해보세요' + 펜라이트로 목젖·구개궁 관찰"}},
-  {id:"spe",label:"SPE (연구개 거상)",cn:"CN X",type:"select",options:["+/+ (정상)","-/+ (Lt weak)","+/- (Rt weak)","-/-","Uncheckable (intubated)"],normal:"+/+ (정상)",
-    info:{meaning:"'아~' 할 때 연구개 아치가 양쪽 동일하게 올라가는지. 안 올라가는 쪽이 병변.",method:"Uvular deviation과 함께 확인. 한쪽 아치만 처져있으면 해당 측 CN X 약화."}},
-  {id:"gag",label:"Gag Reflex",cn:"CN IX→X",type:"toggle",normal:true,
-    info:{meaning:"구역반사. 기본 확인 항목. 설압자로 인두 후벽 자극.",abnormal:"소실 → 흡인 위험! 경구 식이 전 필수 확인."}},
-  {id:"corneal",label:"Corneal Reflex (필요시)",cn:"CN V→VII",type:"select",options:["해당없음","Both (+)","Rt only","Lt only","Both (-)"],normal:"해당없음",
-    info:{meaning:"의식 저하 환자에서 뇌간 기능 추가 평가. 멸균거즈/알코올솜으로 눈에 살짝 대기.",abnormal:"Gag(-) + Corneal(-) → 심한 뇌간 손상 시사. 하지만 Corneal만 남아있을 수 있음."}},
-  {id:"cough",label:"Cough Reflex (필요시)",cn:"CN X",type:"select",options:["해당없음","Vigorous","Moderate","Weak","(-)"],normal:"해당없음",
-    info:{meaning:"O-C 가능 → '기침해보세요'. 불가 → 석션 시 반응으로 확인.",method:"Vigorous: 일반인처럼 강한 기침\nModerate: 중등도\nWeak: 약한 기침만\n(-): 기침 반응 없음"}},
+{ id: "cne", title: "2. CNE", nav: "CNE", items: [
+  { id: "p_shape", t: "choice", label: "Pupil", short: "Pupil", cn: "CN II, III", req: true,
+    opts: [O("iso", "Isocoric"), O("aniso", "Anisocoric", "abn"), O("irreg", "Irregular", "abn")], normal: "iso",
+    info: { meaning: "동공 대칭 여부. 뇌압상승의 조기 징후.", method: "크기는 Rt / Lt 순서로 mm 입력. 기록의 'L/R'은 Light reflex.", abnormal: "일측 산동 + 대광반사 소실 → uncal herniation!" } },
+  { id: "p_size", t: "pairnum", label: "Pupil size", short: "Pupil size", child: true, keys: ["p_size_r", "p_size_l"], unit: "mm", ph: "3",
+    check: function (v) { var r = num(v.p_size_r), l = num(v.p_size_l); return r !== null && l !== null && Math.abs(r - l) >= 1; } },
+  { id: "lr", t: "pair", label: "Light reflex (L/R)", short: "Light reflex", child: true, keys: ["lr_r", "lr_l"], req: true,
+    opts: [O("prompt", "Prompt"), O("sluggish", "Sluggish", "abn"), O("fixed", "Fixed", "abn")], normal: "prompt",
+    info: { meaning: "L/R = Light reflex.", method: "기록 순서 Rt/Lt. 양쪽이 같으면 한 단어로 (예: prompt), 다르면 'sluggish/prompt'처럼 Rt/Lt 순서." } },
+  { id: "npi", t: "pairnum", label: "NPi (선택)", short: "NPi", child: true, keys: ["npi_r", "npi_l"], ph: "4.2",
+    check: function (v) { var r = num(v.npi_r), l = num(v.npi_l); return (r !== null && r < 3) || (l !== null && l < 3) || (r !== null && l !== null && Math.abs(r - l) >= 0.7); },
+    info: { meaning: "동공 수축 정도 정량적 점수. Penlight 대광반사와 상호 보완.", method: "입력 순서 Rt / Lt\nNPi 3.0~4.9: Normal/Brisk\nNPi <3.0: Abnormal/Sluggish\nNPi 0: Non-reactive\n좌우 차이 ≥0.7 → 비정상", abnormal: "NPi 추세 변화가 중요. 떨어지는 추세 → 뇌압상승 조기 경고!" } },
+  { id: "eom", t: "choice", label: "EOM", short: "EOM", cn: "CN III, IV, VI", req: true, fig: "gaze",
+    opts: [O("full", "Full range"), O("nys", "Nystagmus", "abn"), O("lim", "Limitation", "abn"), O("pref", "Gaze preference", "abn"), O("dev", "Gaze deviation", "abn"), O("uc", "Uncheckable (VOR)", "neu")],
+    normal: function (v) { return deep(v) ? undefined : "full"; },
+    note: { k: "eom_note", ph: "예: 호전양상" },
+    info: { meaning: "O-C 되는 환자: '제 손 따라와보세요' → 좌우 위아래 6방향.\nO-C 안 되면 → VOR(Doll's eye)로 넘어가기.",
+      detail: "Gaze preference ≠ Deviation!\nPreference: VOR로 교정 가능 → 대뇌 병변\nDeviation: VOR로 교정 안 됨 → 뇌간 병변",
+      abnormal: "C-spine 손상 의심·미확인(경추 보조기 착용 포함) 환자는 VOR(머리 돌리기)를 하지 않음." } },
+  { id: "nys_dir", t: "choice", label: "Nystagmus 방향", child: true, show: function (v) { return v.eom === "nys"; },
+    opts: [O("rt", "Rt gaze 시", "neu"), O("lt", "Lt gaze 시", "neu"), O("both", "양측 gaze 시", "neu"), O("primary", "정면 주시 시", "neu")] },
+  { id: "nys_deg", t: "choice", label: "Nystagmus 정도", child: true, show: function (v) { return v.eom === "nys"; },
+    opts: [O("mild", "mild", "neu"), O("moderate", "moderate", "neu"), O("severe", "severe", "neu")] },
+  { id: "lim_side", t: "choice", label: "Limitation 쪽", child: true, show: function (v) { return v.eom === "lim"; },
+    opts: [O("rt", "Rt", "neu"), O("lt", "Lt", "neu"), O("both", "Both", "neu")] },
+  { id: "lim_dir", t: "choice", label: "Limitation 방향", child: true, show: function (v) { return v.eom === "lim"; },
+    opts: [O("lat", "lateral", "neu"), O("med", "medial", "neu"), O("up", "upward", "neu"), O("down", "downward", "neu")] },
+  { id: "gaze_side", t: "choice", label: "Gaze 쪽", child: true, req: true, show: function (v) { return v.eom === "pref" || v.eom === "dev"; },
+    opts: [O("rt", "Rt", "neu"), O("lt", "Lt", "neu")] },
+  { id: "vor", t: "choice", label: "VOR (Doll's eye)", short: "VOR", child: true, cn: "뇌간", req: true, fig: "vor",
+    show: function (v) { return v.eom === "pref" || v.eom === "dev" || v.eom === "uc"; },
+    opts: [O("+", "(+)"), O("-", "(-)", "abn")],
+    info: { meaning: "O-C 불가 환자에서 뇌간 기능 평가. 머리를 빠르게 돌렸을 때 눈이 반대쪽을 향하면 정상.",
+      method: "머리를 빠르게 좌우로 돌리기 → 눈이 반대방향으로 움직이면 intact\n양쪽 다 해보기. 한쪽만 될 수 있음 (비고에 적기).",
+      abnormal: "C-spine 손상 의심·미확인 환자는 시행하지 않음.\n양측 absent → 심한 뇌간 손상. Brain death 평가 항목." } },
+  { id: "vfd", t: "choice", label: "VFD (시야결손)", short: "VFD", cn: "CN II", req: true,
+    opts: [O("neg", "(-)"), O("rt", "Rt", "abn"), O("lt", "Lt", "abn"), O("rt_hh", "Rt homonymous hemianopia", "abn"), O("lt_hh", "Lt homonymous hemianopia", "abn"), O("uc", "Uncheckable", "neu")], normal: "neg",
+    info: { meaning: "Alert → Finger count test (4분면)\nO-C 불가 → Visual threatening\n※ 소리나 바람 나지 않게 주의!",
+      method: "Finger count: '제 코만 보세요' → 한쪽 눈 가리고 4분면에서 손가락 수 물어보기\nVisual threatening: 바깥쪽에서 안쪽으로 위협 → 찡그림 반응 확인 (기록에 '(by visual threatening)'이 붙음)",
+      detail: "바깥쪽(temporal)이 안 보이는 경우 흔함.\nHomonymous hemianopia: 양안의 같은 쪽 시야 소실" } },
+  { id: "vfd_method", t: "choice", label: "VFD 확인 방법", child: true, show: function (v) { return has(v, "vfd") && v.vfd !== "uc"; },
+    opts: [O("finger", "Finger count", "neu"), O("threat", "Visual threatening", "neu")] },
+  { id: "va", t: "choice", label: "V/A 시력 (선택)", short: "V/A",
+    opts: [O("nc", "no change"), O("text", "변화 서술", "neu")],
+    info: { meaning: "시력 변화. 환자 표현을 그대로 기록.", method: "no change → VFD 줄 뒤에 'V/A : no change'\n변화 서술 → 다음 줄에 'V/A : …'" } },
+  { id: "va_text", t: "text", label: "V/A 서술", child: true, ph: "예: 양측 blurred vision 이전보다 나아졌다고 표현함", show: function (v) { return v.va === "text"; } },
+  { id: "fe", t: "choice", label: "Facial expression", short: "Facial", cn: "CN VII", req: true, fig: "facial",
+    opts: [O("intact", "Intact"), O("rt_c", "Rt.CTFP (central)", "abn"), O("lt_c", "Lt.CTFP (central)", "abn"), O("rt_p", "Rt peripheral", "abn"), O("lt_p", "Lt peripheral", "abn"),
+      O("pain_none", "pain시 FP 없음"), O("pain_rt", "pain시 Rt FP", "abn"), O("pain_lt", "pain시 Lt FP", "abn"), O("uc", "Uncheckable", "neu")],
+    normal: function (v) { return deep(v) ? "pain_none" : "intact"; },
+    note: { k: "fe_note", ph: "예: 호전양상" },
+    info: { meaning: "Central: 이마 보존, 아래만 마비 → 반대쪽 대뇌\nPeripheral: 이마 포함 전체 → Bell's palsy/뇌간",
+      method: "O-C 가능: '이 해보세요' → '눈 꽉 감아보세요' → '이마 주름 만들어보세요'\nO-C 불가: 통증 자극(목덜미 꼬집기, 인중 누르기) → grimace 대칭 관찰 → 'pain시' 항목에서 고름" } },
+  { id: "fs", t: "choice", label: "Facial sense (V1/V2/V3)", short: "Facial sense", cn: "CN V", req: true,
+    opts: [O("intact", "symm, intact"), O("rt", "Rt decreased", "abn"), O("lt", "Lt decreased", "abn"), O("uc", "Uncheckable", "neu")],
+    normal: function (v) { return deep(v) ? undefined : "intact"; },
+    note: { k: "fs_note", ph: "예: d/t 정확히 평가 불가 / (Rt 100 : Lt 70)" },
+    info: { meaning: "O-C 가능한 환자에서만 정확. V1(이마)/V2(볼)/V3(턱) 좌우 비교.", method: "'오른쪽 왼쪽 똑같이 느껴지세요?' → '다르다'면 → '오른쪽 100%면 왼쪽 몇 %?'\nV1,2,3 따로 평가. 일관되지 않을 수 있음." } },
+  { id: "mast", t: "choice", label: "Mastication (선택)", short: "Mastication", cn: "CN V",
+    opts: [O("intact", "Intact"), O("weak", "Weak", "abn"), O("skip", "식사 안 함 (생략)", "neu")],
+    info: { meaning: "식사하는 환자에서만 확인. 식사 안 하면 생략.", method: "이 악물기, 씹는 기능 확인" } },
+  { id: "tongue", t: "choice", label: "Tongue deviation", short: "Tongue", cn: "CN XII", req: true, fig: "tongue", opts: DEV,
+    info: { meaning: "혀는 약한 쪽으로 편위.\n말초(CN XII) 병변은 병변 쪽, 대뇌(UMN) 병변은 병변 반대쪽(편마비 쪽)으로.", method: "'혀 내밀어보세요, 좌우로 움직여보세요'" } },
+  { id: "uvula", t: "choice", label: "Uvular deviation", short: "Uvula", cn: "CN IX, X", req: true, fig: "tongue", opts: DEV,
+    info: { meaning: "목젖은 strong side(정상쪽)로 편위! (혀와 반대 방향 규칙)", method: "'아~ 해보세요' + 펜라이트로 목젖·구개궁 관찰" } },
+  { id: "spe", t: "pair", label: "SPE (연구개 거상)", short: "SPE", cn: "CN X", keys: ["spe_r", "spe_l"], req: true, opts: PMU,
+    info: { meaning: "'아~' 할 때 연구개 아치가 양쪽 동일하게 올라가는지. 안 올라가는 쪽이 병변.", method: "Uvular deviation과 함께 확인.\n기록 순서 Rt/Lt. 예: SPE(+/-) = Lt 거상 안 됨" } },
+  { id: "gag", t: "choice", label: "Gag reflex", short: "Gag", cn: "CN IX, X", req: true, opts: PM, normal: "+",
+    info: { meaning: "구역반사. 설압자로 인두 후벽 자극.", abnormal: "소실 시 기도 보호 반사 저하 가능.\ngag (+)라도 삼킴이 안전하다는 뜻은 아님 → 경구 섭취 전 삼킴 평가는 따로." } },
+  { id: "cough", t: "choice", label: "Cough reflex (선택)", short: "Cough", cn: "CN X",
+    opts: [O("+", "(+)"), O("weak", "weak", "abn"), O("-", "(-)", "abn")],
+    info: { meaning: "O-C 가능 → '기침해보세요'. 불가 → 석션 시 반응으로 확인.", method: "(+) 기침 있음 · weak 약한 기침만 · (-) 반응 없음\n기록: Gag reflex (+), cough reflex (+)" } },
+  { id: "corneal", t: "pair", label: "Corneal reflex (필요시)", short: "Corneal", cn: "CN V, VII", keys: ["cr_r", "cr_l"], opts: PM,
+    info: { meaning: "의식 저하 환자에서 뇌간 기능 추가 평가.",
+      method: "멸균 면봉 끝을 가늘게 풀어 각막 가장자리를 살짝 접촉 (또는 멸균 생리식염수 한 방울).\n알코올솜은 각막 손상 위험이 있어 쓰지 않음.",
+      abnormal: "Gag(-) + Corneal(-) → 심한 뇌간 손상 시사. 하지만 Corneal만 남아있을 수 있음." } }
 ]},
-{id:"motor",title:"3. Motor",required:true,items:[
-  {id:"motor_ru",label:"RUE (우측 상지)",type:"select",options:["5","4+","4","4-","3","2","1","0"],normal:"5",
-    info:{meaning:"MRC grade. +/- 기준은 검사자 판단.",detail:"5: 정상(중력+강한저항)\n4+: 강한저항에 약간 밀림\n4: 중력+약한저항\n4-: 약한저항에도 밀림\n3: 중력 극복(팔꿈치 침대에서 안 떨어짐)\n2: 중력 제거시만 가능(수평운동)\n1: 근수축만\n0: 완전 마비"}},
-  {id:"motor_lu",label:"LUE (좌측 상지)",type:"select",options:["5","4+","4","4-","3","2","1","0"],normal:"5"},
-  {id:"motor_rl",label:"RLE (우측 하지)",type:"select",options:["5","4+","4","4-","3","2","1","0"],normal:"5"},
-  {id:"motor_ll",label:"LLE (좌측 하지)",type:"select",options:["5","4+","4","4-","3","2","1","0"],normal:"5"},
-  {id:"motor_note",label:"Motor 비고",type:"text",placeholder:"예: Rt side weakness noted",normal:""},
-  {id:"rigidity",label:"Rigidity (강직)",type:"toggle",normal:false,invertLabel:true,
-    info:{meaning:"추체외로(기저핵). 모든 방향에 일정한 저항. 스프링처럼 늘리든 줄이든 빡빡함.",method:"천천히 수동운동. Flexion/Extension 모두 일정한 저항 → Rigidity\n부위 기록: 예) Rigidity(+) on Rt UE, neck"}},
-  {id:"rigidity_site",label:" ↳ Rigidity 부위",type:"text",placeholder:"예: Rt UE, neck",normal:"",condition:"rigidity"},
-  {id:"spasticity",label:"Spasticity (경직)",type:"select",options:["(-) 없음","(+) Lt side","(+) Rt side","(+) Both"],normal:"(-) 없음",
-    info:{meaning:"추체로(UMN). 빠르게 움직이면 더 빡빡 + 갑자기 풀림(clasp-knife).",detail:"Rigidity vs Spasticity 구분:\n- Rigidity: 속도 무관, 전방향 일정 (추체외로)\n- Spasticity: 빠를수록 심함, 한방향, 갑자기 풀림 (추체로)"}},
+{ id: "motor", title: "3. Motor", nav: "Motor", items: [
+  { id: "motor", t: "motor", label: "Motor grade (MRC)", short: "Motor", keys: ["m_ru", "m_lu", "m_rl", "m_ll"], req: true,
+    info: { meaning: "MRC grade. +/- 기준은 검사자 판단.",
+      method: "칸을 누르고 아래 등급을 고름 → 다음 빈 칸으로 넘어감.\n두 등급 사이면 '범위'를 켜고 두 등급을 차례로 누름 (예: III~IV)\n기록: 윗줄 RUE / LUE, 아랫줄 RLE / LLE",
+      detail: "V: 정상(중력+강한저항)\nIV+: 강한저항에 약간 밀림\nIV: 중력+약한저항\nIV-: 약한저항에도 밀림\nIII: 중력을 이기고 전 범위 운동(침대에서 들어 올림), 저항은 못 이김\nII: 중력 제거 시만 가능(수평운동)\nI: 근수축만\n0: 완전 마비" } },
+  { id: "rig", t: "choice", label: "Rigidity (강직)", short: "Rigidity", req: true, opts: [O("-", "(-)"), O("+", "(+)", "abn")], normal: "-",
+    info: { meaning: "추체외로(기저핵). 모든 방향에 일정한 저항. 스프링처럼 늘리든 줄이든 빡빡함.", method: "천천히 수동운동. Flexion/Extension 모두 일정한 저항 → Rigidity\n부위 기록: 예) rigidity on Rt UE, neck" } },
+  { id: "rig_site", t: "text", label: "Rigidity 부위", child: true, ph: "예: Rt UE, neck", show: function (v) { return v.rig === "+"; } },
+  { id: "spa", t: "choice", label: "Spasticity (경직)", short: "Spasticity", req: true,
+    opts: [O("-", "(-)"), O("rt", "Rt side", "abn"), O("lt", "Lt side", "abn"), O("both", "Both", "abn")], normal: "-",
+    info: { meaning: "추체로(UMN). 빠르게 움직이면 더 빡빡 + 갑자기 풀림(clasp-knife).", detail: "Rigidity vs Spasticity 구분:\n- Rigidity: 속도 무관, 전방향 일정 (추체외로)\n- Spasticity: 빠를수록 심함, 한방향, 갑자기 풀림 (추체로)" } },
+  { id: "cere", t: "rows", label: "소뇌 검사 (선택)", short: "소뇌", wide: true,
+    rows: [{ k: "hts", l: "Heel-to-shin", opts: PMU }, { k: "ftn", l: "Finger to nose", opts: PMU }, { k: "ram", l: "RAM", opts: PMU }],
+    note: { k: "cere_note", ph: "예: Rt dysmetria" },
+    info: { meaning: "소뇌 기능. 기록 위치는 Motor 아래 한 줄.", method: "(+) 정상 수행 · (-) 이상 (dysmetria 등은 비고에) · UC 확인 불가\n기록: Heel-to-shin(+), finger to nose(+)" } },
+  { id: "motor_note", t: "text", label: "Motor 요약 (선택)", ph: "예: Rt side weakness", hint: "'* Rt side weakness'처럼 별표 줄로 들어감" }
 ]},
-{id:"sensory",title:"4. Sensory",required:true,items:[
-  {id:"sensory_method",label:"평가 방법",type:"select",options:["직접 확인 (O-C 가능)","Noxious stimuli 반응","Uncheckable"],normal:"직접 확인 (O-C 가능)",
-    info:{meaning:"O-C 가능 → 촉각 좌우 비교 + 퍼센트\nO-C 불가 → 유해자극 반응으로 평가\n확인 불가 → Uncheckable",method:"O-C 가능: '오른쪽 100%면 왼쪽 몇 %?' (V1/V2/V3처럼)\nO-C 불가: 양측 통증 자극 → 반응 차이 관찰 (얼굴 찡그림, 소리, 움직임)"}},
-  {id:"touch",label:"Touch (촉각)",type:"select",options:["Symm, intact","Lt decreased","Rt decreased","Uncheckable"],normal:"Symm, intact"},
-  {id:"touch_detail",label:" ↳ 촉각 세부",type:"text",placeholder:"예: Lt 60%, Rt 100%",normal:""},
-  {id:"pain",label:"Pain (통각)",type:"select",options:["Symm, intact","Lt decreased","Rt decreased","Uncheckable"],normal:"Symm, intact"},
-  {id:"noxious_response",label:"Noxious stimuli 반응",type:"select",options:["해당없음","Responsive, symmetric","Responsive, asymmetric (Rt>Lt)","Responsive, asymmetric (Lt>Rt)","Not responsive"],normal:"해당없음",
-    info:{meaning:"O-C 불가 시 유해자극에 대한 반응으로 감각 평가.",method:"양측 통증 자극 → 반응 차이 비교. Motor 저하와 무관하게 얼굴/소리 반응도 관찰 가능."}},
+{ id: "sensory", title: "4. Sensory", nav: "Sensory", items: [
+  { id: "s_method", t: "choice", label: "평가 방법", short: "Sensory", req: true,
+    opts: [O("direct", "직접 확인", "neu"), O("noxious", "Noxious 반응", "neu"), O("uc", "Uncheckable", "neu")], normal: "direct",
+    info: { meaning: "O-C 가능 → 촉각 좌우 비교 + 퍼센트\nO-C 불가 → 유해자극 반응으로 평가\n확인 불가 → Uncheckable",
+      method: "O-C 가능: '오른쪽 100%면 왼쪽 몇 %?' (V1/V2/V3처럼)\nO-C 불가: 양측 통증 자극 → 반응 차이 관찰 (얼굴 찡그림, 소리, 움직임)" } },
+  { id: "touch", t: "choice", label: "Touch (촉각)", short: "Touch", child: true, req: true, show: function (v) { return v.s_method === "direct"; },
+    opts: [O("intact", "symm, intact"), O("rt", "Rt decreased", "abn"), O("lt", "Lt decreased", "abn")], normal: "intact" },
+  { id: "pain", t: "choice", label: "Pain (통각)", short: "Pain", child: true, req: true, show: function (v) { return v.s_method === "direct"; },
+    opts: [O("intact", "symm, intact"), O("rt", "Rt decreased", "abn"), O("lt", "Lt decreased", "abn")], normal: "intact" },
+  { id: "ext", t: "choice", label: "Extinction (선택)", short: "Extinction", child: true, show: function (v) { return v.s_method === "direct"; },
+    opts: [O("-", "(-)"), O("rt", "(+) Rt", "abn"), O("lt", "(+) Lt", "abn")],
+    info: { meaning: "양측 동시 자극 시 한쪽을 못 느낌 → 반대쪽 두정엽 병변 시사.", method: "Rt/Lt는 못 느낀 쪽. 기록: extinction(+, Lt)" } },
+  { id: "nox", t: "choice", label: "Noxious 반응", short: "Noxious", child: true, req: true, show: function (v) { return v.s_method === "noxious"; },
+    opts: [O("symm", "Symm 반응"), O("rt", "Rt 반응 저하", "abn"), O("lt", "Lt 반응 저하", "abn"), O("none", "반응 없음", "abn")],
+    info: { meaning: "O-C 불가 시 유해자극에 대한 반응으로 감각 평가.", method: "양측 통증 자극 → 반응 차이 비교. Motor 저하와 무관하게 얼굴/소리 반응도 관찰 가능." } },
+  { id: "s_note", t: "text", label: "Sensory 비고 (선택)", ph: "예: Rt. lateral thigh hypesthesia d/t graft", hint: "다음 줄에 들어감 · 'd/t'로 시작하면 같은 줄 뒤에 붙음" }
 ]},
-// ── 5,6,7: OPTIONAL (SNUBH NP 기준 안 함) ──
-{id:"dtr",title:"5. DTR (선택)",required:false,snubhNote:"SNUBH 기준: 전문간호사 미시행 (1~4번만 수가 산정)",items:[
-  {id:"biceps",label:"Biceps",segment:"C5-C6",type:"select",options:["0","+ (감소)","++ (정상)","+++ (항진)","++++ (클로누스)"],normal:"++ (정상)"},
-  {id:"knee",label:"Knee",segment:"L3-L4",type:"select",options:["0","+ (감소)","++ (정상)","+++ (항진)","++++ (클로누스)"],normal:"++ (정상)"},
-  {id:"toe_sign",label:"Toe Sign",type:"select",options:["Both flexor","Lt extensor (+)","Rt extensor (+)","Both extensor (+)"],normal:"Both flexor"},
-]},
-{id:"cerebellar",title:"6. Cerebellar (선택)",required:false,snubhNote:"SNUBH 기준: 전문간호사 미시행",items:[
-  {id:"ftn",label:"FTN",type:"select",options:["Intact","Dysmetria (Lt)","Dysmetria (Rt)","Uncheckable"],normal:"Intact"},
-  {id:"ram",label:"RAM",type:"select",options:["Intact","Dysdiadochokinesia (Lt)","Dysdiadochokinesia (Rt)","Uncheckable"],normal:"Intact"},
-  {id:"hts",label:"HTS",type:"select",options:["Intact","Abnormal (Lt)","Abnormal (Rt)","Uncheckable"],normal:"Intact"},
-]},
-{id:"gait",title:"7. Gait (선택)",required:false,snubhNote:"SNUBH 기준: 전문간호사 미시행",items:[
-  {id:"gait_walk",label:"Gait",type:"select",options:["Intact","Ataxic","Spastic","Steppage","Uncheckable (bed rest)"],normal:"Intact"},
-  {id:"tandem",label:"Tandem Gait",type:"select",options:["Intact","Abnormal","Uncheckable"],normal:"Intact"},
-  {id:"romberg",label:"Romberg",type:"select",options:["Negative","Positive (+)","Uncheckable"],normal:"Negative"},
-]},
+{ id: "extra", title: "추가 (선택)", nav: "추가", optional: true, note: "SNUBH 기준: 전문간호사 미시행 (1~4번만 수가 산정)", items: [
+  { id: "dtr", t: "rows", label: "DTR", short: "DTR", wide: true,
+    rows: [{ k: "biceps", l: "Biceps (C5-6)", opts: [O("0", "0", "abn"), O("+", "+", "abn"), O("++", "++"), O("+++", "+++", "abn"), O("++++", "++++", "abn")] },
+      { k: "knee", l: "Knee (L3-4)", opts: [O("0", "0", "abn"), O("+", "+", "abn"), O("++", "++"), O("+++", "+++", "abn"), O("++++", "++++", "abn")] }] },
+  { id: "toe", t: "choice", label: "Toe sign", short: "Toe sign", opts: [O("flexor", "Both flexor"), O("rt", "Rt extensor", "abn"), O("lt", "Lt extensor", "abn"), O("both", "Both extensor", "abn")] },
+  { id: "gaitg", t: "rows", label: "Gait", short: "Gait", wide: true,
+    rows: [{ k: "gait", l: "Gait", opts: [O("intact", "Intact"), O("ataxic", "Ataxic", "abn"), O("spastic", "Spastic", "abn"), O("steppage", "Steppage", "abn"), O("uc", "UC (bed rest)", "neu")] },
+      { k: "tandem", l: "Tandem", opts: [O("intact", "Intact"), O("abn", "Abnormal", "abn"), O("uc", "UC", "neu")] },
+      { k: "romberg", l: "Romberg", opts: [O("neg", "Negative"), O("pos", "Positive", "abn"), O("uc", "UC", "neu")] }] }
+]}
 ];
 
-// ═══════════════════════════════════════════════
-//  EMR FORMAT GENERATOR — 강의 기반 표기법
-// ═══════════════════════════════════════════════
-function genEMR(v){
-  const g=id=>v[id], h=id=>v[id]!==undefined&&v[id]!=="", lines=[];
+// ── 항목 도우미 ──
+function itemKeys(it) { if (it.keys) return it.keys; if (it.rows) return it.rows.map(function (r) { return r.k; }); return [it.id]; }
+function visible(it, v) { return !it.show || it.show(v); }
+function reqOf(it, v) { return typeof it.req === "function" ? it.req(v) : !!it.req; }
+function complete(it, v) { return itemKeys(it).every(function (k) { return has(v, k); }); }
+function optOf(opts, val) { for (var i = 0; i < opts.length; i++) if (opts[i].v === val) return opts[i]; return null; }
 
+var GRADES = ["5", "4+", "4", "4-", "3", "2", "1", "0"];
+var GVAL = { "5": 5, "4+": 4.3, "4": 4, "4-": 3.7, "3": 3, "2": 2, "1": 1, "0": 0 };
+var ROMAN = { "5": "V", "4": "IV", "3": "III", "2": "II", "1": "I", "0": "0" };
+function roman(c) { if (!c) return "?"; return String(c).replace(/[0-5]/g, function (d) { return ROMAN[d]; }); }
+function gradeMin(c) { if (!c) return null; var p = String(c).split("~"), m = null; p.forEach(function (x) { var g = GVAL[x]; if (g !== undefined && (m === null || g < m)) m = g; }); return m; }
+
+function isAbn(it, v) {
+  var o;
+  if (it.t === "choice") { o = optOf(it.opts, v[it.id]); return !!(o && o.k === "abn"); }
+  if (it.t === "pair") return it.keys.some(function (k) { var x = optOf(it.opts, v[k]); return !!(x && x.k === "abn"); });
+  if (it.t === "tri") return it.keys.some(function (k) { return v[k] === "-"; });
+  if (it.t === "rows") return it.rows.some(function (r) { var x = optOf(r.opts, v[r.k]); return !!(x && x.k === "abn"); });
+  if (it.t === "motor") return it.keys.some(function (k) { var g = gradeMin(v[k]); return g !== null && g < 5; });
+  if (it.t === "pairnum" && it.check) return !!it.check(v);
+  return false;
+}
+function chipText(it, v) {
+  var o;
+  if (it.t === "choice") { o = optOf(it.opts, v[it.id]); return o ? o.l : ""; }
+  if (it.t === "pair") return it.keys.map(function (k, i) { var x = optOf(it.opts, v[k]); return (i ? "Lt " : "Rt ") + (x ? x.l : "?"); }).join(" / ");
+  if (it.t === "tri") return "(" + it.keys.map(function (k) { return v[k] || "?"; }).join("/") + ")";
+  if (it.t === "rows") return it.rows.filter(function (r) { var x = optOf(r.opts, v[r.k]); return x && x.k === "abn"; }).map(function (r) { return r.l + " " + optOf(r.opts, v[r.k]).l; }).join(", ");
+  if (it.t === "motor") return roman(v.m_ru) + " / " + roman(v.m_lu) + ", " + roman(v.m_rl) + " / " + roman(v.m_ll);
+  if (it.t === "pairnum") return (v[it.keys[0]] || "?") + " / " + (v[it.keys[1]] || "?");
+  return "";
+}
+function getMissing(v) {
+  var m = [];
+  SECTIONS.forEach(function (s) {
+    if (s.optional) return;
+    s.items.forEach(function (it) { if (visible(it, v) && reqOf(it, v) && !complete(it, v)) m.push({ id: it.id, label: it.short || it.label, sec: s.id }); });
+  });
+  return m;
+}
+function reqTotal(v) { var n = 0; SECTIONS.forEach(function (s) { if (s.optional) return; s.items.forEach(function (it) { if (visible(it, v) && reqOf(it, v)) n++; }); }); return n; }
+
+// ── 서로 맞지 않는 입력 알림 (확인 권장 — 기록은 막지 않음) ──
+function sideStrength(v, a, b) { var x = gradeMin(v[a]), y = gradeMin(v[b]); if (x === null || y === null) return null; return Math.min(x, y); }
+function weakSide(v) { var r = sideStrength(v, "m_ru", "m_rl"), l = sideStrength(v, "m_lu", "m_ll"); if (r === null || l === null) return null; if (r <= l - 1) return "rt"; if (l <= r - 1) return "lt"; return null; }
+function getWarnings(v) {
+  var w = [], C = { "alert": "Alert", "alert~drowsy": "Alert~Drowsy", "drowsy": "Drowsy", "drowsy~stupor": "Drowsy~Stupor", "stupor": "Stupor", "semicoma": "Semi-coma", "coma": "Coma" };
+  if (["alert", "alert~drowsy", "drowsy"].indexOf(v.cons) >= 0 && v.obey === "0") w.push("의식수준 " + C[v.cons] + "인데 O-C 불가");
+  if (["stupor", "semicoma", "coma"].indexOf(v.cons) >= 0 && (v.or_t === "+" || v.or_p === "+" || v.or_pp === "+")) w.push("의식수준 " + C[v.cons] + "인데 지남력 (+)");
+  if (["semicoma", "coma"].indexOf(v.cons) >= 0 && ["3", "2", "1", "yes"].indexOf(v.obey) >= 0) w.push("의식수준 " + C[v.cons] + "인데 O-C 가능");
+  var sr = num(v.p_size_r), sl = num(v.p_size_l);
+  if (v.p_shape === "iso" && sr !== null && sl !== null && Math.abs(sr - sl) >= 1) w.push("Isocoric인데 크기 차이 " + v.p_size_r + "/" + v.p_size_l + "mm");
+  if (v.p_shape === "aniso" && sr !== null && sl !== null && sr === sl) w.push("Anisocoric인데 크기가 같음 (" + v.p_size_r + "/" + v.p_size_l + "mm)");
+  var nr = num(v.npi_r), nl = num(v.npi_l);
+  if ((nr !== null && nr < 3) || (nl !== null && nl < 3)) w.push("NPi 3.0 미만 (Rt " + (v.npi_r || "?") + " / Lt " + (v.npi_l || "?") + ")");
+  else if (nr !== null && nl !== null && Math.abs(nr - nl) >= 0.7) w.push("NPi 좌우 차이 0.7 이상 (Rt " + v.npi_r + " / Lt " + v.npi_l + ")");
+  var ws = weakSide(v), S = { rt: "Rt", lt: "Lt" };
+  if (ws && (v.fe === "rt_c" || v.fe === "lt_c")) { var fs = v.fe === "rt_c" ? "rt" : "lt"; if (fs !== ws) w.push("Facial " + S[fs] + ".CTFP인데 Motor는 " + S[ws] + "가 약함 — side 확인 (대뇌 병변이면 보통 같은 쪽)"); }
+  if (ws && (v.eom === "pref" || v.eom === "dev") && v.gaze_side === ws) w.push(S[ws] + " gaze " + (v.eom === "pref" ? "preference" : "deviation") + "인데 Motor도 " + S[ws] + "가 약함 — side 확인 (대뇌 병변이면 보통 반대쪽)");
+  if (v.lang === "intub" && has(v, "gcs_v") && v.gcs_v !== "VT") w.push("Intubated인데 GCS V가 VT가 아님");
+  if (v.lang === "intub" && (v.tongue === "neg" || v.uvula === "neg")) w.push("Intubated인데 Tongue/Uvula가 (-)로 입력됨");
+  return w;
+}
+
+// ── EMR 출력 (부서 기록 폼: 기록 4·5 형태를 표준으로) ──
+function withNote(base, n) { n = (n || "").trim(); if (!n) return base; if (/^(d\/t|\()/i.test(n)) return base + " " + n; if (n.charAt(0) === ",") return base + n; return base + ", " + n; }
+var OUT = {
+  cons: { "alert": "alert", "alert~drowsy": "alert~drowsy", "drowsy": "drowsy", "drowsy~stupor": "drowsy~stupor", "stupor": "stupor", "semicoma": "semi-coma", "coma": "coma" },
+  obey: { "3": "3 step o-c possible", "2": "2 step o-c possible", "1": "1 step o-c possible", "yes": "o-c possible", "0": "o-c impossible" },
+  lang: { intact: "intact", dysarthria: "dysarthria", aphasia: "aphasia", sound: "sound만 가능", hoarse: "hoarseness", mute: "mute", intub: "intubated state" },
+  shape: { iso: "isocoric", aniso: "anisocoric", irreg: "irregular" },
+  lr: { prompt: "prompt", sluggish: "sluggish", fixed: "fixed" },
+  side: { rt: "Rt.", lt: "Lt.", both: "Both" },
+  nysDir: { rt: "Rt gaze 시", lt: "Lt gaze 시", both: "양측 gaze 시", primary: "정면 주시 시" },
+  limDir: { lat: "lateral", med: "medial", up: "upward", down: "downward" },
+  vfd: { rt: "Rt", lt: "Lt", rt_hh: "Rt. homonymous hemianopia", lt_hh: "Lt. homonymous hemianopia" },
+  fe: { intact: "intact", rt_c: "Rt.CTFP", lt_c: "Lt.CTFP", rt_p: "Rt. peripheral type facial palsy", lt_p: "Lt. peripheral type facial palsy", pain_none: "pain시 FP없음", pain_rt: "pain시 Rt.FP", pain_lt: "pain시 Lt.FP", uc: "uncheckable" },
+  fs: { intact: "symm, intact", rt: "Rt. decreased", lt: "Lt. decreased", uc: "uncheckable" },
+  dev: { neg: "(-)", rt: "(+, Rt)", lt: "(+, Lt)", uc: "(uncheckable)" },
+  cough: { "+": "(+)", weak: "(+, weak)", "-": "(-)" },
+  spa: { rt: "Rt side", lt: "Lt side", both: "both sides" },
+  pmu: { "+": "(+)", "-": "(-)", uc: "(uncheckable)" },
+  sens: { intact: "symm, intact", rt: "Rt. decreased", lt: "Lt. decreased" },
+  nox: { symm: "symm response to noxious stimuli", rt: "Rt. decreased response to noxious stimuli", lt: "Lt. decreased response to noxious stimuli", none: "no response to noxious stimuli" },
+  ext: { "-": "(-)", rt: "(+, Rt)", lt: "(+, Lt)" },
+  toe: { flexor: "both flexor", rt: "Rt extensor(+)", lt: "Lt extensor(+)", both: "both extensor(+)" },
+  gait: { intact: "intact", ataxic: "ataxic", spastic: "spastic", steppage: "steppage", uc: "uncheckable (bed rest)" },
+  tandem: { intact: "intact", abn: "abnormal", uc: "uncheckable" },
+  romberg: { neg: "negative", pos: "positive", uc: "uncheckable" }
+};
+function anyOf(v, ks) { return ks.some(function (k) { return has(v, k); }); }
+
+function genEMR(v) {
+  var L = [], s, line;
   // 1. MSE
-  if(h("consciousness")){
-    let mse="1. MSE: ";
-    const c=g("consciousness").toLowerCase();
-    // sedation status
-    if(h("sedation")&&g("sedation")!=="None"){
-      if(g("sedation")==="Full sedation"){
-        mse+="full sedation status";
-        if(h("sedation_detail")) mse+=" ("+g("sedation_detail")+")";
-      } else {
-        mse+=c+" mentality";
-        if(h("sedation_detail")) mse+=" (on "+g("sedation_detail")+")";
+  if (anyOf(v, ["cons", "cons_note", "sed", "obey", "gcs_e", "gcs_v", "gcs_m", "or_t", "or_p", "or_pp", "or_quote", "lang"])) {
+    var paren = [], main;
+    if (v.sed === "full") { main = "full sedation status"; if (tx(v, "sed_drug")) paren.push(tx(v, "sed_drug")); }
+    else {
+      main = (has(v, "cons") ? OUT.cons[v.cons] : "?") + " mentality";
+      if (v.sed === "light") paren.push(tx(v, "sed_drug") ? "on " + tx(v, "sed_drug") : "light sedation");
+    }
+    if (tx(v, "cons_note")) paren.push(tx(v, "cons_note"));
+    line = "1. MSE: " + main + (paren.length ? " (" + paren.join(", ") + ")" : "");
+    if (has(v, "obey")) line += ", " + OUT.obey[v.obey];
+    L.push(line);
+    if (anyOf(v, ["gcs_e", "gcs_v", "gcs_m"])) L.push("   GCS: " + [v.gcs_e || "E?", v.gcs_v || "V?", v.gcs_m || "M?"].join("/"));
+    if (anyOf(v, ["or_t", "or_p", "or_pp", "or_quote"])) {
+      line = "   Oriented to T/P/P (" + [v.or_t || "?", v.or_p || "?", v.or_pp || "?"].join("/") + ")";
+      var q = tx(v, "or_quote").replace(/^["“”']+|["“”']+$/g, "");
+      if (q) line += ', "' + q + '"';
+      L.push(line);
+    }
+    if (has(v, "lang")) {
+      s = OUT.lang[v.lang];
+      if (v.lang === "aphasia") {
+        var ap = [];
+        if (has(v, "lang_flu")) ap.push("fluency(" + v.lang_flu + ")");
+        if (has(v, "lang_comp")) ap.push("comprehension(" + v.lang_comp + ")");
+        if (has(v, "lang_rep")) ap.push("repetition(" + (v.lang_rep === "partial" ? "partial" : v.lang_rep) + (tx(v, "lang_rep_d") ? ", " + tx(v, "lang_rep_d") : "") + ")");
+        if (has(v, "lang_name")) ap.push("naming(" + v.lang_name + ")");
+        if (ap.length) s += " - " + ap.join(", ");
       }
-    } else {
-      mse+=c;
+      L.push(withNote("   Language function: " + s, tx(v, "lang_note")));
     }
-    lines.push(mse);
-
-    // GCS
-    if(h("gcs_e")||h("gcs_v")||h("gcs_m")){
-      const ge=h("gcs_e")?g("gcs_e").split(" ")[0]:"?";
-      const gv=h("gcs_v")?g("gcs_v").split(" ")[0]:"?";
-      const gm=h("gcs_m")?g("gcs_m").split(" ")[0]:"?";
-      lines.push("   GCS: "+ge+"/"+gv+"/"+gm);
-    }
-
-    // O-C
-    if(h("obey_command")&&g("obey_command")!=="불가"){
-      lines.push("   "+g("obey_command")+" O-C possible");
-    } else if(g("obey_command")==="불가"){
-      lines.push("   O-C: unable");
-    }
-
-    // Orientation
-    if(h("orientation_t")||h("orientation_p")||h("orientation_person")){
-      const ot=h("orientation_t")?(g("orientation_t")?"+":"-"):"?";
-      const op=h("orientation_p")?(g("orientation_p")?"+":"-"):"?";
-      const opr=h("orientation_person")?(g("orientation_person")?"+":"-"):"?";
-      lines.push("   Oriented to T/P/P ("+ot+"/"+op+"/"+opr+")");
-    }
-
-    // Language
-    if(h("language")){
-      const lang=g("language");
-      if(lang==="Aphasia"&&(h("lang_fluency")||h("lang_comprehension")||h("lang_repetition")||h("lang_naming"))){
-        let parts=[];
-        if(h("lang_fluency")) parts.push("Fluency("+(g("lang_fluency")?"+":"-")+")");
-        if(h("lang_comprehension")) parts.push("Comp("+(g("lang_comprehension")?"+":"-")+")");
-        if(h("lang_repetition")){
-          const rv=g("lang_repetition");
-          let rs=rv==="(+) 가능"?"+":rv==="(-) 불가"?"-":"±";
-          parts.push("Rep("+rs+")");
-        }
-        if(h("lang_naming")) parts.push("Naming("+(g("lang_naming")?"+":"-")+")");
-        lines.push("   Language function: aphasia — "+parts.join(", "));
-        if(h("lang_repetition_detail")) lines.push("     ("+g("lang_repetition_detail")+")");
-      } else if(lang==="Intubated state"){
-        lines.push("   Language function: intubated state");
-      } else {
-        lines.push("   Language function: "+lang.toLowerCase());
-      }
-    }
-    lines.push("");
+    L.push("");
   }
-
   // 2. CNE
-  const cneItems=["pupil_shape","eom","facial_expression","gag"];
-  if(cneItems.some(id=>h(id))){
-    lines.push("2. CNE");
-    // Pupil
-    if(h("pupil_shape")){
-      const sm={"Isocoric":"isocoric","Anisocoric (Lt>Rt)":"anisocoric(Lt>Rt)","Anisocoric (Rt>Lt)":"anisocoric(Rt>Lt)","Irregular":"irregular"};
-      const shape=sm[g("pupil_shape")]||g("pupil_shape").toLowerCase();
-      const size=h("pupil_size")?"("+g("pupil_size")+"mm)":"";
-      const isIntact=g("pupil_shape")==="Isocoric"&&g("light_reflex_l")==="Prompt"&&g("light_reflex_r")==="Prompt";
-      let lr="";
-      if(h("light_reflex_l")&&h("light_reflex_r")){
-        const ll=g("light_reflex_l").toLowerCase(),rr=g("light_reflex_r").toLowerCase();
-        lr=ll===rr?"L/R : "+ll:"L: "+ll+" / R: "+rr;
-      }
-      let pl="   Pupil: "+(isIntact?"intact. ":"")+shape+(size?" "+size:"");
-      if(lr) pl+=",  "+lr;
-      lines.push(pl);
+  if (anyOf(v, ["p_shape", "p_size_r", "p_size_l", "lr_r", "lr_l", "npi_r", "npi_l", "eom", "vfd", "va", "fe", "fs", "mast", "tongue", "uvula", "spe_r", "spe_l", "gag", "cough", "cr_r", "cr_l"])) {
+    L.push("2. CNE");
+    if (anyOf(v, ["p_shape", "p_size_r", "p_size_l", "lr_r", "lr_l", "npi_r", "npi_l"])) {
+      var sr = tx(v, "p_size_r"), sl = tx(v, "p_size_l"), nr = num(sr), nl = num(sl);
+      var shape = has(v, "p_shape") ? OUT.shape[v.p_shape] : "";
+      if (v.p_shape === "aniso" && nr !== null && nl !== null && nr !== nl) shape += "(" + (nr > nl ? "Rt>Lt" : "Lt>Rt") + ")";
+      var size = (sr || sl) ? (sr || "?") + "/" + (sl || "?") + "mm" : "";
+      var refl = "";
+      if (has(v, "lr_r") || has(v, "lr_l")) refl = (v.lr_r && v.lr_r === v.lr_l) ? OUT.lr[v.lr_r] : (OUT.lr[v.lr_r] || "?") + "/" + (OUT.lr[v.lr_l] || "?");
+      var intact = v.p_shape === "iso" && v.lr_r === "prompt" && v.lr_l === "prompt" && !(nr !== null && nl !== null && nr !== nl);
+      var seg = [size, refl].filter(Boolean).join(", ");
+      line = "   Pupil: " + (intact ? "intact.  " : "") + shape;
+      if (seg) line += (shape ? ",  " : "") + "L/R : " + seg;
+      if (has(v, "npi_r") || has(v, "npi_l")) line += ",  NPi : " + (tx(v, "npi_r") || "?") + "/" + (tx(v, "npi_l") || "?");
+      L.push(line);
     }
-    // NPi
-    if(h("npi")) lines.push("   NPi: "+g("npi"));
-
-    // EOM
-    if(h("eom")){
-      const ev=g("eom");
-      if(ev==="Uncheckable → VOR 확인"){
-        const vorV=h("vor")?g("vor"):"?";
-        if(vorV!=="해당없음 (EOM 가능)"){
-          lines.push("   EOM: uncheckable → VOR: "+vorV.replace("Both intact ","").replace("Both absent ",""));
-        } else {
-          lines.push("   EOM: uncheckable");
+    if (has(v, "eom")) {
+      var e = v.eom;
+      if (e === "full") s = "full range without nystagmus";
+      else if (e === "nys") { var nd = [OUT.nysDir[v.nys_dir], v.nys_deg].filter(Boolean).join(" "); s = nd ? "full range, " + nd + " nystagmus" : "full range with nystagmus"; }
+      else if (e === "lim") { var ld = [OUT.side[v.lim_side], OUT.limDir[v.lim_dir]].filter(Boolean).join(" "); s = ld ? ld + " limitation" : "limitation (+)"; }
+      else if (e === "pref" || e === "dev") s = (OUT.side[v.gaze_side] ? OUT.side[v.gaze_side] + " " : "") + "gaze " + (e === "pref" ? "preference" : "deviation");
+      else s = "uncheckable";
+      if ((e === "pref" || e === "dev" || e === "uc") && has(v, "vor")) s += ", VOR(" + v.vor + ")";
+      L.push(withNote("   EOM: " + s, tx(v, "eom_note")));
+    }
+    line = "";
+    if (has(v, "vfd")) {
+      line = v.vfd === "neg" ? "VFD(-)" : v.vfd === "uc" ? "VFD: uncheckable" : "VFD(+, " + OUT.vfd[v.vfd] + ")";
+      if (v.vfd_method === "threat" && v.vfd !== "uc") line += " (by visual threatening)";
+    }
+    if (v.va === "nc") line += (line ? ", " : "") + "V/A : no change";
+    if (line) L.push("   " + line);
+    if (v.va === "text" && tx(v, "va_text")) L.push("   V/A : " + tx(v, "va_text"));
+    if (has(v, "fe")) L.push(withNote("   Facial expression : " + OUT.fe[v.fe], tx(v, "fe_note")));
+    if (has(v, "fs")) L.push(withNote("   Facial sense: " + OUT.fs[v.fs], tx(v, "fs_note")));
+    if (v.mast === "intact" || v.mast === "weak") L.push("   Mastication: " + v.mast);
+    if (anyOf(v, ["tongue", "uvula", "spe_r", "spe_l"])) {
+      if (v.tongue === "uc" && v.uvula === "uc" && v.spe_r === "uc" && v.spe_l === "uc") {
+        L.push("   Tongue/Uvula/SPE: uncheckable" + (v.lang === "intub" ? " (intubated state)" : ""));
+      } else {
+        var a = has(v, "tongue") ? "Tongue Deviation " + OUT.dev[v.tongue] : "";
+        var b = has(v, "uvula") ? "Uvular Deviation" + OUT.dev[v.uvula] : "";
+        var c = "";
+        if (has(v, "spe_r") || has(v, "spe_l")) {
+          if (v.spe_r === "uc" && v.spe_l === "uc") c = "SPE: uncheckable";
+          else c = "SPE(" + [v.spe_r, v.spe_l].map(function (x) { return x === "uc" ? "UC" : (x || "?"); }).join("/") + ")";
         }
-      } else {
-        const em={"Full range w/o nystagmus":"full range without nystagmus","Full range with nystagmus":"full range with nystagmus","Limitation (+)":"limitation (+)","Gaze preference (Lt)":"Lt. gaze preference","Gaze preference (Rt)":"Rt. gaze preference"};
-        lines.push("   EOM: "+(em[ev]||ev));
+        s = a; if (b) s += (s ? "   " : "") + b; if (c) s += (s ? "  " : "") + c;
+        L.push("   " + s);
       }
     }
-
-    // VFD
-    if(h("vfd")){
-      const vv=g("vfd");
-      let vfdLine="   VFD";
-      if(vv==="(-) 없음") vfdLine+="(-)";
-      else if(vv==="Uncheckable") vfdLine+=": uncheckable";
-      else { vfdLine+=": "+vv.replace("(+) ",""); }
-      if(h("vfd_method")&&g("vfd_method")!=="Uncheckable"&&vv!=="(-) 없음") vfdLine+=" (by "+g("vfd_method").toLowerCase()+")";
-      lines.push(vfdLine);
-    }
-
-    // Facial
-    if(h("facial_expression")){
-      const fe=g("facial_expression");
-      const fm={"Intact (대칭)":"intact","Lt central type weakness":"Lt central type facial weakness","Rt central type weakness":"Rt central type facial weakness","Lt peripheral type weakness":"Lt peripheral type facial weakness","Rt peripheral type weakness":"Rt peripheral type facial weakness","Uncheckable → pain grimace 확인":"pain grimace로 확인"};
-      lines.push("   Facial expression : "+(fm[fe]||fe));
-    }
-    if(h("facial_sense")){
-      const fsm={"Symm, intact":"symm, intact","Decreased (Lt)":"decreased (Lt)","Decreased (Rt)":"decreased (Rt)","Uncheckable":"uncheckable"};
-      lines.push("   Facial sense: "+(fsm[g("facial_sense")]||g("facial_sense")));
-    }
-    if(h("mastication")&&g("mastication")!=="Uncheckable (식사 안 함)") lines.push("   Mastication: "+g("mastication").toLowerCase());
-
-    // Tongue + Uvula + SPE
-    if(h("tongue")||h("uvula")||h("spe")){
-      const parts=[];
-      if(h("tongue")){const t=g("tongue"); if(t!=="Uncheckable (intubated)"){parts.push("Tongue Deviation "+(t==="(-) 없음"?"(-)":t.includes("Lt")?"(+, Lt)":"(+, Rt)"));}}
-      if(h("uvula")){const u=g("uvula"); if(u!=="Uncheckable (intubated)"){parts.push("Uvular Deviation"+(u==="(-) 없음"?"(-)":u.includes("Lt")?"(+, Lt)":"(+, Rt)"));}}
-      if(h("spe")){const sp=g("spe"); if(sp!=="Uncheckable (intubated)"){const spm={"+/+ (정상)":"(+/+)","-/+ (Lt weak)":"(-/+)","+/- (Rt weak)":"(+/-)","-/-":"(-/-)"}; parts.push("SPE"+(spm[sp]||sp));}}
-      if(parts.length>0) lines.push("   "+parts.join("   "));
-      // intubated note
-      const intItems=[g("tongue"),g("uvula"),g("spe")].filter(x=>x&&x.includes("intubated"));
-      if(intItems.length>0&&parts.length===0) lines.push("   Tongue/Uvula/SPE: uncheckable (intubated state)");
-    }
-
-    if(h("gag")) lines.push("   Gag reflex "+(g("gag")?"(+)":"(-)"));
-    // Corneal, Cough
-    if(h("corneal")&&g("corneal")!=="해당없음") lines.push("   Corneal reflex: "+g("corneal"));
-    if(h("cough")&&g("cough")!=="해당없음") lines.push("   Cough reflex: "+g("cough").toLowerCase());
-    lines.push("");
+    var gc = [];
+    if (has(v, "gag")) gc.push("Gag reflex (" + v.gag + ")");
+    if (has(v, "cough")) gc.push((gc.length ? "cough" : "Cough") + " reflex " + OUT.cough[v.cough]);
+    if (gc.length) L.push("   " + gc.join(", "));
+    if (has(v, "cr_r") || has(v, "cr_l")) L.push("   Corneal reflex (" + (v.cr_r || "?") + "/" + (v.cr_l || "?") + ")");
+    L.push("");
   }
-
-  // 3. Motor
-  if(h("motor_ru")||h("motor_lu")||h("motor_rl")||h("motor_ll")){
-    lines.push("3. Motor");
-    if(h("motor_ru")||h("motor_lu")) lines.push("    "+(g("motor_ru")||"?")+" / "+(g("motor_lu")||"?"));
-    if(h("motor_rl")||h("motor_ll")) lines.push("    "+(g("motor_rl")||"?")+" / "+(g("motor_ll")||"?"));
-    if(h("rigidity")||h("spasticity")){
-      const rig=h("rigidity")?(g("rigidity")?"+":"-"):"?";
-      const spaV=g("spasticity"); let spa="-";
-      if(spaV&&spaV!=="(-) 없음"){if(spaV.includes("Lt"))spa="Lt+";else if(spaV.includes("Rt"))spa="Rt+";else if(spaV.includes("Both"))spa="+";}
-      lines.push("    Muscle tone: Rigidity/Spasticity("+rig+"/"+spa+")");
+  // 3. Motor — 윗줄 RUE / LUE, 아랫줄 RLE / LLE, 로마 숫자
+  if (anyOf(v, ["m_ru", "m_lu", "m_rl", "m_ll", "rig", "spa", "hts", "ftn", "ram", "motor_note"])) {
+    L.push("3. Motor");
+    if (has(v, "m_ru") || has(v, "m_lu")) L.push("    " + roman(v.m_ru) + " / " + roman(v.m_lu));
+    if (has(v, "m_rl") || has(v, "m_ll")) L.push("    " + roman(v.m_rl) + " / " + roman(v.m_ll));
+    if (has(v, "rig") || has(v, "spa")) {
+      line = "    Muscle tone: Rigidity/Spasticity(" + (v.rig || "?") + "/" + (has(v, "spa") ? (v.spa === "-" ? "-" : "+") : "?") + ")";
+      var ex = [];
+      if (v.rig === "+" && tx(v, "rig_site")) ex.push("rigidity on " + tx(v, "rig_site"));
+      if (has(v, "spa") && v.spa !== "-") ex.push("spasticity on " + OUT.spa[v.spa]);
+      if (ex.length) line += ", " + ex.join(", ");
+      L.push(line);
     }
-    if(h("rigidity")&&g("rigidity")&&h("rigidity_site")) lines.push("      Rigidity site: "+g("rigidity_site"));
-    if(h("motor_note")&&g("motor_note")) lines.push("    * "+g("motor_note"));
-    lines.push("");
+    var cp = [];
+    [["hts", "Heel-to-shin"], ["ftn", "finger to nose"], ["ram", "RAM"]].forEach(function (p) { if (has(v, p[0])) cp.push(p[1] + OUT.pmu[v[p[0]]]); });
+    if (cp.length) L.push(withNote("    " + cp.join(", "), tx(v, "cere_note")));
+    if (tx(v, "motor_note")) L.push("    * " + tx(v, "motor_note"));
+    L.push("");
   }
-
   // 4. Sensory
-  if(h("sensory_method")){
-    const sm=g("sensory_method");
-    if(sm==="직접 확인 (O-C 가능)"){
-      if(g("touch")==="Symm, intact"&&g("pain")==="Symm, intact"){
-        lines.push("4. Sensory : symm, intact to touch, pain");
-      } else {
-        lines.push("4. Sensory");
-        if(h("touch")){lines.push("   Touch: "+g("touch").toLowerCase().replace("symm, ","symm, "));}
-        if(h("touch_detail")) lines.push("     ("+g("touch_detail")+")");
-        if(h("pain")) lines.push("   Pain: "+g("pain").toLowerCase());
-      }
-    } else if(sm==="Noxious stimuli 반응"){
-      lines.push("4. Sensory");
-      if(h("noxious_response")&&g("noxious_response")!=="해당없음"){
-        const nr=g("noxious_response");
-        lines.push("   "+nr+" (by noxious stimuli)");
-      }
-    } else {
-      lines.push("4. Sensory : uncheckable");
+  if (anyOf(v, ["s_method", "touch", "pain", "nox", "s_note"])) {
+    if (v.s_method === "direct") {
+      var t = v.touch, p = v.pain;
+      if (t && p && t === p) s = OUT.sens[t] + " to touch, pain";
+      else { var sp = []; if (t) sp.push(OUT.sens[t] + " to touch"); if (p) sp.push(OUT.sens[p] + " to pain"); s = sp.join(", ") || "?"; }
+      if (has(v, "ext")) s += ", extinction" + OUT.ext[v.ext];
+    } else if (v.s_method === "noxious") s = OUT.nox[v.nox] || "?";
+    else if (v.s_method === "uc") s = "uncheckable";
+    else s = "?";
+    line = "4. Sensory : " + s;
+    var sn = tx(v, "s_note");
+    if (sn && /^(d\/t|\()/i.test(sn)) { line += " " + sn; sn = ""; }
+    L.push(line);
+    if (sn) L.push("                " + sn);
+    L.push("");
+  }
+  // 5~ 선택 (DTR · Gait)
+  var n = 5;
+  if (anyOf(v, ["biceps", "knee", "toe"])) {
+    L.push(n++ + ". DTR");
+    var dp = [];
+    if (has(v, "biceps")) dp.push("Biceps: " + v.biceps);
+    if (has(v, "knee")) dp.push("Knee: " + v.knee);
+    if (dp.length) L.push("   " + dp.join("  "));
+    if (has(v, "toe")) L.push("   Toe sign: " + OUT.toe[v.toe]);
+    L.push("");
+  }
+  if (anyOf(v, ["gait", "tandem", "romberg"])) {
+    L.push(n++ + ". Gait" + (has(v, "gait") ? " : " + OUT.gait[v.gait] : ""));
+    if (has(v, "tandem")) L.push("   Tandem gait: " + OUT.tandem[v.tandem]);
+    if (has(v, "romberg")) L.push("   Romberg: " + OUT.romberg[v.romberg]);
+    L.push("");
+  }
+  while (L.length && L[L.length - 1] === "") L.pop();
+  return L.join("\n");  // 결론(impression)은 쓰지 않음 — per SNUBH lecture
+}
+
+// ── 설명 그림 (인라인 SVG, 환자를 마주 본 방향: 그림 왼쪽 = 환자 Rt) ──
+function eyeSVG(cx, cy, dx, w) {
+  w = w || 20; var r = w > 16 ? 6.5 : 5;
+  return '<path d="M' + (cx - w) + ' ' + cy + 'q' + w + ' ' + (-w * 0.7) + ' ' + (2 * w) + ' 0q' + (-w) + ' ' + (w * 0.7) + ' ' + (-2 * w) + ' 0z" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="' + (cx + dx) + '" cy="' + cy + '" r="' + r + '" fill="currentColor"/>';
+}
+var CAP = '<text x="170" y="{Y}" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity=".7">환자를 마주 본 방향 (그림 왼쪽 = 환자 Rt)</text>';
+var FIG = {
+  facial: '<svg viewBox="0 0 340 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rt central type과 Rt peripheral type 안면마비 비교">' +
+    '<path d="M85 100V160A50 60 0 0 1 35 100Z" fill="var(--abn)" fill-opacity=".16"/>' +
+    '<path d="M255 40V160A50 60 0 0 1 205 100A50 60 0 0 1 255 40Z" fill="var(--abn)" fill-opacity=".16"/>' +
+    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<ellipse cx="85" cy="100" rx="50" ry="60"/><path d="M58 62q9-4 18 0M58 70q9-4 18 0M94 62q9-4 18 0M94 70q9-4 18 0"/>' +
+    '<path d="M58 92q10-8 20 0q-10 8-20 0zM92 92q10-8 20 0q-10 8-20 0z"/><path d="M85 96v20"/><path d="M99 116q8 6 6 16"/><path d="M64 145Q86 148 106 134"/>' +
+    '<ellipse cx="255" cy="100" rx="50" ry="60"/><path d="M264 62q9-4 18 0M264 70q9-4 18 0"/>' +
+    '<path d="M226 92q10-14 20 0q-10 10-20 0zM262 92q10-8 20 0q-10 8-20 0z"/><path d="M255 96v20"/><path d="M269 116q8 6 6 16"/><path d="M234 145Q256 148 276 134"/></g>' +
+    '<g fill="currentColor"><circle cx="68" cy="92" r="2.6"/><circle cx="102" cy="92" r="2.6"/><circle cx="236" cy="90" r="2.6"/><circle cx="272" cy="92" r="2.6"/></g>' +
+    '<g fill="currentColor" font-size="12" text-anchor="middle"><text x="85" y="16" font-weight="800">Rt.CTFP (central)</text><text x="255" y="16" font-weight="800">Rt peripheral</text>' +
+    '<text x="38" y="36" font-size="11" font-weight="800">Rt</text><text x="132" y="36" font-size="11" font-weight="800">Lt</text><text x="208" y="36" font-size="11" font-weight="800">Rt</text><text x="302" y="36" font-size="11" font-weight="800">Lt</text>' +
+    '<text x="85" y="182">아래 얼굴만 · 이마 보존</text><text x="85" y="198" fill-opacity=".75">병변: 반대쪽(Lt) 대뇌</text>' +
+    '<text x="255" y="182">이마 포함 한쪽 전체</text><text x="255" y="198" fill-opacity=".75">병변: 같은 쪽(Rt) CN VII</text></g>' +
+    CAP.replace("{Y}", "219") + '</svg>',
+  tongue: '<svg viewBox="0 0 340 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rt 마비에서 혀와 목젖의 편위 방향">' +
+    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M85 32V168M255 32V168" stroke-dasharray="4 5" stroke-opacity=".45"/>' +
+    '<ellipse cx="85" cy="72" rx="46" ry="24"/>' +
+    '<path d="M66 82C62 108 52 128 48 146C52 156 66 155 72 145C84 124 98 104 104 82Z" fill="var(--abn)" fill-opacity=".16"/><path d="M85 84C80 106 70 126 60 146" stroke-opacity=".5"/>' +
+    '<rect x="192" y="34" width="126" height="134" rx="40"/>' +
+    '<path d="M255 54Q290 46 304 104"/><path d="M255 60Q224 80 206 114" stroke="var(--abn)"/>' +
+    '<path d="M251 56C250 70 254 80 263 87C269 84 267 70 259 56Z" fill="currentColor" fill-opacity=".25"/><path d="M202 150Q255 126 308 150"/></g>' +
+    '<g fill="currentColor" font-size="12" text-anchor="middle"><text x="85" y="16" font-weight="800">Tongue: Rt로 편위</text><text x="255" y="16" font-weight="800">Uvula: Lt로 편위</text>' +
+    '<text x="30" y="36" font-size="11" font-weight="800">Rt</text><text x="140" y="36" font-size="11" font-weight="800">Lt</text><text x="200" y="28" font-size="11" font-weight="800">Rt</text><text x="310" y="28" font-size="11" font-weight="800">Lt</text>' +
+    '<text x="85" y="186">Rt CN XII 마비</text><text x="85" y="202" fill-opacity=".75">혀는 약한 쪽(Rt)으로</text>' +
+    '<text x="255" y="186">Rt CN X 마비 · Rt 처짐</text><text x="255" y="202" fill-opacity=".75">목젖은 정상쪽(Lt)으로</text></g>' +
+    CAP.replace("{Y}", "220") + '</svg>',
+  gaze: '<svg viewBox="0 0 340 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rt gaze preference와 deviation 구분">' +
+    '<g fill="currentColor" font-size="12" text-anchor="middle"><text x="170" y="16" font-weight="800">두 눈이 Rt 쪽을 봄</text>' +
+    '<text x="106" y="52" font-size="11" font-weight="800">Rt</text><text x="234" y="52" font-size="11" font-weight="800">Lt</text>' +
+    '<text x="85" y="114" font-weight="800">Preference</text><text x="255" y="114" font-weight="800">Deviation</text>' +
+    '<text x="85" y="170">VOR로 반대쪽까지 넘어감</text><text x="85" y="186" fill-opacity=".75">VOR(+) · 대뇌 병변</text>' +
+    '<text x="255" y="170">VOR로도 넘어가지 않음</text><text x="255" y="186" fill-opacity=".75">뇌간 병변 의심</text></g>' +
+    eyeSVG(145, 48, -10) + eyeSVG(195, 48, -10) +
+    '<path d="M170 68V82M170 82H85V96M170 82H255V96M80 91l5 6 5-6M250 91l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6"/>' +
+    eyeSVG(60, 140, 10) + eyeSVG(110, 140, 10) + eyeSVG(230, 140, -10) + eyeSVG(280, 140, -10) +
+    CAP.replace("{Y}", "214") + '</svg>',
+  vor: '<svg viewBox="0 0 340 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VOR 정상과 소실 비교">' +
+    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="85" cy="92" r="42"/><circle cx="255" cy="92" r="42"/>' +
+    '<path d="M62 34H108M101 29l7 5-7 5M232 34H278M271 29l7 5-7 5" stroke-opacity=".7"/>' +
+    '<path d="M98 94l6 12h-8M268 94l6 12h-8M82 116q12 5 22 0M252 116q12 5 22 0"/></g>' +
+    eyeSVG(76, 86, -6, 13) + eyeSVG(106, 86, -6, 13) + eyeSVG(246, 86, 6, 13) + eyeSVG(276, 86, 6, 13) +
+    '<g fill="currentColor" font-size="12" text-anchor="middle"><text x="85" y="16" font-weight="800">VOR(+) 정상</text><text x="255" y="16" font-weight="800">VOR(-)</text>' +
+    '<text x="85" y="154">머리를 환자 Lt로 돌림</text><text x="85" y="170" fill-opacity=".75">눈은 반대쪽(Rt)으로 · 시선 유지</text>' +
+    '<text x="255" y="154">머리를 환자 Lt로 돌림</text><text x="255" y="170" fill-opacity=".75">눈이 머리와 같이 돌아감</text>' +
+    '<text x="170" y="196" font-weight="800" fill="var(--abn)">C-spine 손상 의심·미확인 환자는 시행하지 않음</text></g>' +
+    CAP.replace("{Y}", "216") + '</svg>'
+};
+</script>
+
+<!-- ═══ 화면 (React UMD, 빌드 없음) ═══ -->
+<script id="ui">
+(function () {
+"use strict";
+var h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef, useMemo = React.useMemo, Frag = React.Fragment;
+var DK = "neuro-exam-v4-draft", TK = "neuro-exam-v4-theme", TTL = 4 * 60 * 60 * 1000, NO_SAVE = { or_quote: 1 };
+var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var ITEM_OF = {};
+SECTIONS.forEach(function (s) { s.items.forEach(function (it) { itemKeys(it).forEach(function (k) { ITEM_OF[k] = it.id; }); if (it.note) ITEM_OF[it.note.k] = it.id; }); });
+ITEM_OF.sed_drug = "sed_drug";
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, x) { try { localStorage.setItem(k, x); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function loadDraft() {
+  try { var d = JSON.parse(lsGet(DK) || "null"); if (!d || !d.t || !d.values || Date.now() - d.t > TTL) { lsDel(DK); return null; } return d; }
+  catch (e) { lsDel(DK); return null; }
+}
+function hhmm(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+function copyText(t) {
+  function legacy() {
+    try {
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); var ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacy(); });
+  return Promise.resolve(legacy());
+}
+
+var ICONS = {
+  check: '<path d="M3.5 8.5l3 3 6-7"/>',
+  alert: '<circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.6M8 11.1v.1"/>',
+  dot: '<circle cx="8" cy="8" r="2.6" fill="currentColor" stroke="none"/>',
+  info: '<circle cx="8" cy="8" r="6.4"/><path d="M8 7.3v3.9M8 4.9v.1"/>',
+  sun: '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M3.5 12.5l1-1M11.5 4.5l1-1"/>',
+  moon: '<path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/>',
+  auto: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/>',
+  x: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  chev: '<path d="M4 6l4 4 4-4"/>'
+};
+function Ico(p) { var s = p.s || 18; return h("svg", { width: s, height: s, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: ICONS[p.n] } }); }
+var THEME_NEXT = { auto: "light", light: "dark", dark: "auto" }, THEME_ICON = { auto: "auto", light: "sun", dark: "moon" }, THEME_LABEL = { auto: "기기 설정 따름", light: "밝게", dark: "어둡게" };
+
+function Opt(p) {
+  var o = p.o, sel = p.sel;
+  return h("button", { type: "button", className: "opt k-" + o.k + (sel ? " sel" : "") + (p.cls ? " " + p.cls : ""), "aria-pressed": sel, onClick: p.onClick },
+    sel ? h(Ico, { n: o.k === "abn" ? "alert" : o.k === "neu" ? "dot" : "check", s: 16 }) : null, h("span", null, o.l));
+}
+function OptRow(p) {
+  return h("div", { className: "opts" + (p.two ? " two" : "") }, p.opts.map(function (o) {
+    return h(Opt, { key: o.v, o: o, sel: p.val === o.v, onClick: function () { p.onTap(o.v); } });
+  }));
+}
+
+function InfoPanel(p) {
+  var i = p.info || {}, S = [["meaning", "의미"], ["method", "검사법 · 기록법"], ["detail", "세부"], ["abnormal", "주의"]];
+  return h("div", { className: "info" },
+    p.fig ? h("div", { className: "fig", dangerouslySetInnerHTML: { __html: FIG[p.fig] } }) : null,
+    S.filter(function (s) { return i[s[0]]; }).map(function (s) {
+      return h("div", { key: s[0], className: "info-sec" + (s[0] === "abnormal" ? " warn" : "") }, h("div", { className: "info-h" }, s[1]), h("div", { className: "info-b" }, i[s[0]]));
+    }));
+}
+
+function MotorView(p) {
+  var v = p.v, ui = p.ui, keys = ["m_ru", "m_lu", "m_rl", "m_ll"], labels = ["Rt UE", "Lt UE", "Rt LE", "Lt LE"];
+  var sa = useState(function () { var i = keys.findIndex(function (k) { return !v[k]; }); return i < 0 ? 0 : i; }), act = sa[0], setAct = sa[1];
+  var sr = useState(false), range = sr[0], setRange = sr[1];
+  var sf = useState(null), first = sf[0], setFirst = sf[1];
+  function advance() { var nx = keys.findIndex(function (k, i) { return i !== act && !v[k]; }); if (nx >= 0) setAct(nx); }
+  function pick(g) {
+    var k = keys[act];
+    if (range) {
+      if (first === null) { setFirst(g); return; }
+      var a = GRADES.indexOf(first), b = GRADES.indexOf(g);
+      ui.set(k, a === b ? g : (a > b ? first + "~" + g : g + "~" + first));
+      setFirst(null); setRange(false); advance(); return;
     }
-    lines.push("");
+    ui.set(k, g); advance();
   }
-
-  // 5~7 optional
-  if(h("biceps")||h("knee")||h("toe_sign")){
-    lines.push("5. DTR");
-    const eg=v2=>{if(!v2)return"?";const m=v2.match(/^([0+]+)/);return m?m[1]:v2.split(" ")[0];};
-    const dp=[];if(h("biceps"))dp.push("Biceps: "+eg(g("biceps")));if(h("knee"))dp.push("Knee: "+eg(g("knee")));
-    if(dp.length)lines.push("   "+dp.join("  "));
-    if(h("toe_sign"))lines.push("   Toe sign: "+g("toe_sign").toLowerCase());
-    lines.push("");
+  function cell(i) {
+    var k = keys[i], val = v[k], g = gradeMin(val);
+    return h("button", { type: "button", key: k, className: "mcell" + (act === i ? " act" : "") + (val ? (g < 5 ? " abn" : " ok") : " empty"), onClick: function () { setAct(i); setFirst(null); }, "aria-label": labels[i] + " " + (val ? roman(val) : "미입력"), "aria-pressed": act === i },
+      h("small", null, labels[i]), h("b", null, val ? roman(val) : "–"));
   }
-  if(h("ftn")||h("ram")||h("hts")){
-    lines.push("6. Cerebellar Function Test");
-    if(g("ftn")==="Intact"&&g("ram")==="Intact"&&g("hts")==="Intact") lines.push("   FTN/RAM/HTS: intact");
-    else{const p=[];if(h("ftn"))p.push("FTN: "+(g("ftn")==="Intact"?"intact":g("ftn")));if(h("ram"))p.push("RAM: "+(g("ram")==="Intact"?"intact":g("ram")));if(h("hts"))p.push("HTS: "+(g("hts")==="Intact"?"intact":g("hts")));lines.push("   "+p.join(", "));}
-    lines.push("");
-  }
-  if(h("gait_walk")||h("tandem")||h("romberg")){
-    if(h("gait_walk"))lines.push("7. Gait : "+g("gait_walk").toLowerCase());
-    if(h("tandem"))lines.push("   Tandem gait: "+g("tandem").toLowerCase());
-    if(h("romberg"))lines.push("   Romberg: "+g("romberg").toLowerCase());
-    lines.push("");
-  }
-  // NO 결론 — per SNUBH lecture!
-  return lines.join("\n");
+  return h(Frag, null,
+    h("div", { className: "mgrid" },
+      h("span"), h("span", { className: "mh" }, "Rt"), h("span", { className: "mh" }, "Lt"),
+      h("span", { className: "mh" }, "UE"), cell(0), cell(1),
+      h("span", { className: "mh" }, "LE"), cell(2), cell(3)),
+    h("div", { className: "mpick", role: "group", "aria-label": labels[act] + " 등급" }, GRADES.map(function (g) {
+      var cur = v[keys[act]] === g;
+      return h("button", { type: "button", key: g, className: "opt" + (cur ? " sel " + (g === "5" ? "k-ok" : "k-abn") : "") + (first === g ? " first" : ""), onClick: function () { pick(g); } }, roman(g));
+    })),
+    h("div", { className: "mtools" },
+      h("button", { type: "button", className: "opt" + (range ? " on" : ""), "aria-pressed": range, onClick: function () { setRange(!range); setFirst(null); } }, range ? (first ? roman(first) + "~ 다음 등급" : "범위: 첫 등급") : "범위 (~)"),
+      h("button", { type: "button", className: "opt", onClick: function () { ui.setMany({ m_ru: "5", m_lu: "5", m_rl: "5", m_ll: "5" }); } }, "모두 V"),
+      h("button", { type: "button", className: "opt", onClick: function () { ui.setMany({ m_ru: "4", m_lu: "4", m_rl: "4", m_ll: "4" }); } }, "모두 IV")),
+    h("div", { className: "hint" }, "기록: 윗줄 RUE / LUE, 아랫줄 RLE / LLE"));
 }
 
-// ═══════════════════════════════════════════════
-//  UI COMPONENTS
-// ═══════════════════════════════════════════════
-function Chk(){return e("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"none"},e("path",{d:"M2.5 7L5.5 10L11.5 4",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"}));}
-function Alrt(){return e("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"none"},e("circle",{cx:7,cy:7,r:5.5,stroke:"currentColor",strokeWidth:1.5}),e("path",{d:"M7 4.5V7.5M7 9.5V9",stroke:"currentColor",strokeWidth:1.5,strokeLinecap:"round"}));}
-function Inf(){return e("svg",{width:12,height:12,viewBox:"0 0 12 12",fill:"none"},e("circle",{cx:6,cy:6,r:5,stroke:"currentColor",strokeWidth:1.2}),e("path",{d:"M6 5.5V8.5M6 3.5V4",stroke:"currentColor",strokeWidth:1.2,strokeLinecap:"round"}));}
-
-function InfoPanel({info}){
-  const s=[{k:"meaning",i:"📘",t:"의미",c:"#5b9bd5"},{k:"method",i:"🔍",t:"검사법/기록법",c:"#66bb6a"},{k:"detail",i:"📋",t:"세부",c:"#ab90d9"},{k:"abnormal",i:"⚠️",t:"이상 시",c:"#e88a50",bg:"rgba(240,80,30,0.04)"}];
-  return e("div",{style:{marginBottom:8,borderRadius:8,overflow:"hidden",border:"1px solid #182840",background:"#080e1a"}},
-    s.filter(x=>info[x.k]).map(x=>e("div",{key:x.k,style:{padding:"8px 10px",borderBottom:"1px solid #121e30",background:x.bg||"transparent"}},
-      e("div",{style:{fontSize:10,fontWeight:800,color:x.c,letterSpacing:0.5,marginBottom:4}},x.i+" "+x.t),
-      e("div",{style:{fontSize:11.5,color:x.k==="abnormal"?"#d0a080":"#a0b4c8",lineHeight:1.6,whiteSpace:"pre-line"}},info[x.k])
-    ))
-  );
+function Control(p) {
+  var it = p.it, v = p.v, ui = p.ui;
+  if (it.t === "choice") return h(OptRow, { opts: it.opts, val: v[it.id], two: it.opts.length === 2, onTap: function (x) { ui.tap(it.id, x); } });
+  if (it.t === "pair") return h("div", { className: "pair" }, it.keys.map(function (k, i) {
+    return h("div", { className: "pair-col", key: k }, h("div", { className: "pair-h" }, i ? "Lt" : "Rt"), h(OptRow, { opts: it.opts, val: v[k], onTap: function (x) { ui.tap(k, x); } }));
+  }));
+  if (it.t === "pairnum") return h("div", { className: "pair" }, it.keys.map(function (k, i) {
+    return h("label", { className: "num", key: k }, h("span", null, i ? "Lt" : "Rt"),
+      h("input", { type: "text", inputMode: "decimal", autoComplete: "off", value: v[k] || "", placeholder: it.ph, "aria-label": it.label + (i ? " Lt" : " Rt"), onChange: function (e) { ui.set(k, e.target.value); } }),
+      it.unit ? h("span", { className: "unit" }, it.unit) : null);
+  }));
+  if (it.t === "tri") return h("div", { className: "tri" }, it.keys.map(function (k, i) {
+    return h("div", { className: "pair-col", key: k }, h("div", { className: "pair-h" }, it.sub[i]), h(OptRow, { opts: PM, val: v[k], two: true, onTap: function (x) { ui.tap(k, x); } }));
+  }));
+  if (it.t === "rows") return h("div", { className: "rows" + (it.wide ? " wide" : "") }, it.rows.map(function (r) {
+    return h("div", { className: "row", key: r.k }, h("div", { className: "row-h" }, r.l), h(OptRow, { opts: r.opts, val: v[r.k], onTap: function (x) { ui.tap(r.k, x); } }));
+  }));
+  if (it.t === "motor") return h(MotorView, { v: v, ui: ui });
+  return h("input", { className: "txt", type: "text", autoComplete: "off", spellCheck: false, value: v[it.id] || "", placeholder: it.ph, "aria-label": it.label, onChange: function (e) { ui.set(it.id, e.target.value); } });
 }
 
-// ═══════════════════════════════════════════════
-//  MAIN APP
-// ═══════════════════════════════════════════════
-function App(){
-  const[values,setV]=useState({});
-  const[infos,setI]=useState({});
-  const[collapsed,setC]=useState({dtr:true,cerebellar:true,gait:true});
-  const[copied,setCopied]=useState(false);
-  const[preview,setPreview]=useState(false);
+function ItemView(p) {
+  var it = p.it, ui = p.ui, v = ui.v, keys = itemKeys(it);
+  var abn = isAbn(it, v), isAuto = keys.some(function (k) { return ui.auto[k]; });
+  var infoOpen = !!ui.info[it.id], noteOpen = !!(it.note && (ui.noteOpen[it.id] || has(v, it.note.k)));
+  return h("div", { className: "item" + (it.child ? " child" : "") + (abn ? " is-abn" : "") + (isAuto ? " is-auto" : "") + (ui.flash[it.id] ? " flash" : ""), id: "it-" + it.id },
+    h("div", { className: "item-head" },
+      h("span", { className: "item-label" }, it.label),
+      it.cn ? h("span", { className: "cn" }, it.cn) : null,
+      h("span", { className: "grow" }),
+      isAuto ? h("button", { type: "button", className: "auto-chip", title: "All Normal로 채운 값입니다. 검진으로 확인했으면 누르세요.", onClick: function () { ui.confirmAuto(keys); } }, h(Ico, { n: "check", s: 14 }), "확인 필요") : null,
+      it.note ? h("button", { type: "button", className: "mini-btn" + (noteOpen ? " on" : ""), "aria-expanded": noteOpen, onClick: function () { ui.toggleNote(it.id); } }, "비고") : null,
+      it.info || it.fig ? h("button", { type: "button", className: "icon-btn" + (infoOpen ? " on" : ""), "aria-expanded": infoOpen, "aria-label": it.label + " 설명", onClick: function () { ui.toggleInfo(it.id); } }, h(Ico, { n: "info", s: 20 })) : null),
+    infoOpen ? h(InfoPanel, { info: it.info, fig: it.fig }) : null,
+    h(Control, { it: it, v: v, ui: ui }),
+    noteOpen ? h("input", { className: "txt note", type: "text", autoComplete: "off", spellCheck: false, value: v[it.note.k] || "", placeholder: it.note.ph, "aria-label": it.label + " 비고", onChange: function (e) { ui.set(it.note.k, e.target.value); } }) : null,
+    noteOpen && it.note.hint ? h("div", { className: "hint" }, it.note.hint) : null,
+    it.hint ? h("div", { className: "hint" }, it.hint) : null);
+}
 
-  const sv=useCallback((id,val)=>setV(p=>Object.assign({},p,{[id]:val})),[]);
-  const ti=useCallback((id)=>setI(p=>Object.assign({},p,{[id]:!p[id]})),[]);
-  const tc=useCallback((id)=>setC(p=>Object.assign({},p,{[id]:!p[id]})),[]);
-  const h=id=>values[id]!==undefined&&values[id]!=="";
+function EmrPanel(p) {
+  var cs = p.copyState;
+  return h("div", { className: "emr" },
+    h("div", { className: "emr-h" }, h("b", null, "EMR 기록"), h("span", null, "결론 미포함 · 필수 " + p.done + "/" + p.tot)),
+    p.missing.length ? h("div", { className: "emr-miss" },
+      h("div", { className: "emr-miss-h" }, "필수 미입력 " + p.missing.length + " — 누르면 해당 칸으로"),
+      h("div", { className: "chips" }, p.missing.map(function (m) { return h("button", { type: "button", key: m.id, className: "chip warn", onClick: function () { p.onJump("it-" + m.id, true); } }, m.label); }))) : null,
+    p.autoCount ? h("div", { className: "emr-auto" }, h("span", null, "All Normal로 채운 뒤 확인하지 않은 칸 " + p.autoCount + "개"), h("button", { type: "button", onClick: p.onConfirmAll }, "모두 확인함")) : null,
+    h("pre", { className: "emr-pre" + (p.text ? "" : " empty"), tabIndex: 0, "aria-label": "EMR 기록 미리보기" }, p.text || "아직 입력한 항목이 없습니다."),
+    h("button", { type: "button", className: "btn primary block" + (cs === "done" ? " copied" : ""), disabled: cs === "empty", onClick: p.onCopy },
+      cs === "done" ? h(Frag, null, h(Ico, { n: "check" }), "복사됨") : cs === "again" ? "바뀐 내용 다시 복사" : "클립보드에 복사"),
+    h("div", { className: "emr-foot" }, p.savedAt ? "이 기기에 임시 저장 " + hhmm(p.savedAt) + " · 마지막 입력 후 4시간 지나면 자동 삭제" : "이 기기에만 임시 저장 · 마지막 입력 후 4시간 지나면 자동 삭제"));
+}
 
-  const isAbn=(item,val)=>{
-    if(val===undefined||val==="")return null;
-    if(item.type==="toggle")return item.invertLabel?val===true:val===false;
-    return val!==item.normal;
+function App() {
+  var init = useMemo(loadDraft, []);
+  var s1 = useState(init ? init.values : {}), v = s1[0], setV = s1[1];
+  var s2 = useState(init && init.auto ? init.auto : {}), auto = s2[0], setAuto = s2[1];
+  var s3 = useState(init ? init.t : null), savedAt = s3[0], setSavedAt = s3[1];
+  var s4 = useState({}), info = s4[0], setInfo = s4[1];
+  var s5 = useState({}), noteOpen = s5[0], setNoteOpen = s5[1];
+  var s6 = useState({}), flash = s6[0], setFlash = s6[1];
+  var s7 = useState(false), sheet = s7[0], setSheet = s7[1];
+  var s8 = useState(null), toast = s8[0], setToast = s8[1];
+  var s9 = useState(false), confirmOpen = s9[0], setConfirm = s9[1];
+  var s10 = useState(lsGet(TK) || "auto"), theme = s10[0], setTheme = s10[1];
+  var s11 = useState(null), copied = s11[0], setCopied = s11[1];
+  var s12 = useState(false), extraOpen = s12[0], setExtraOpen = s12[1];
+  var vRef = useRef(v), autoRef = useRef(auto), firstSave = useRef(true), flashTimer = useRef(null);
+  vRef.current = v; autoRef.current = auto;
+
+  function set(k, x) {
+    setV(function (p) { var n = Object.assign({}, p); if (x === "" || x === null || x === undefined) delete n[k]; else n[k] = x; return n; });
+    setAuto(function (p) { if (!p[k]) return p; var n = Object.assign({}, p); delete n[k]; return n; });
+  }
+  function setMany(ch) {
+    setV(function (p) { var n = Object.assign({}, p); Object.keys(ch).forEach(function (k) { if (ch[k] === "" || ch[k] == null) delete n[k]; else n[k] = ch[k]; }); return n; });
+    setAuto(function (p) { var n = Object.assign({}, p), c = false; Object.keys(ch).forEach(function (k) { if (n[k]) { delete n[k]; c = true; } }); return c ? n : p; });
+  }
+  function snapshot() { return { v: vRef.current, auto: autoRef.current }; }
+  function restore(sn) { setV(sn.v); setAuto(sn.auto); }
+  function flashIds(ids) { var f = {}; ids.forEach(function (id) { f[id] = 1; }); setFlash(f); clearTimeout(flashTimer.current); flashTimer.current = setTimeout(function () { setFlash({}); }, 1500); }
+  function flashKeys(ks) { flashIds(ks.map(function (k) { return ITEM_OF[k] || k; })); }
+
+  function allNormal() {
+    var cur = vRef.current, merged = Object.assign({}, cur), ch = [];
+    SECTIONS.forEach(function (s) {
+      if (s.optional) return;
+      s.items.forEach(function (it) {
+        if (it.normal === undefined || !visible(it, merged)) return;
+        var nv = typeof it.normal === "function" ? it.normal(merged) : it.normal;
+        if (nv === undefined) return;
+        itemKeys(it).forEach(function (k) { if (!has(merged, k)) { merged[k] = nv; ch.push(k); } });
+      });
+    });
+    if (!ch.length) { setToast({ msg: "채울 빈 칸이 없습니다" }); return; }
+    var sn = snapshot();
+    setV(merged);
+    setAuto(function (p) { var n = Object.assign({}, p); ch.forEach(function (k) { n[k] = 1; }); return n; });
+    flashKeys(ch);
+    setToast({ msg: "빈 칸 " + ch.length + "개를 정상으로 채움 · 확인 필요", act: "되돌리기", run: function () { restore(sn); } });
+  }
+  function bulk(ch, msg) {
+    var sn = snapshot(); setMany(ch); flashKeys(Object.keys(ch));
+    setToast({ msg: msg, act: "되돌리기", run: function () { restore(sn); } });
+  }
+  function applyOCNo() {
+    var cur = vRef.current, ch = { obey: "0", eom: "uc", vfd_method: "threat", fs: "uc", s_method: "noxious", mast: "skip" };
+    if (cur.fe === "intact") ch.fe = "";
+    ["touch", "pain", "ext"].forEach(function (k) { if (cur[k]) ch[k] = ""; });
+    bulk(ch, "O-C 불가로 바꿈 · Facial은 pain시 반응으로 고르세요");
+  }
+  function applyIntub() { bulk({ lang: "intub", tongue: "uc", uvula: "uc", spe_r: "uc", spe_l: "uc", gcs_v: "VT", mast: "skip" }, "Intubated로 바꿈"); }
+  function newPatient() {
+    var sn = snapshot(); setV({}); setAuto({}); setInfo({}); setNoteOpen({}); setCopied(null); setConfirm(false);
+    window.scrollTo(0, 0);
+    setToast({ msg: "입력을 모두 지웠습니다", act: "되돌리기", run: function () { restore(sn); } });
+  }
+  function jump(id, isItem) {
+    setSheet(false);
+    setTimeout(function () {
+      var el = document.getElementById(id); if (!el) return;
+      el.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
+      if (isItem) flashIds([id.replace(/^it-/, "")]);
+    }, 40);
+  }
+
+  var text = useMemo(function () { return genEMR(v); }, [v]);
+  var missing = useMemo(function () { return getMissing(v); }, [v]);
+  var warns = useMemo(function () { return getWarnings(v); }, [v]);
+  var abn = useMemo(function () {
+    var a = [];
+    SECTIONS.forEach(function (s) { s.items.forEach(function (it) {
+      if (!visible(it, v) || !isAbn(it, v)) return;
+      var lab = it.short || it.label;
+      a.push({ id: it.id, sec: s.nav, text: (lab === s.nav ? "" : lab + " ") + chipText(it, v) });
+    }); });
+    return a;
+  }, [v]);
+  var tot = reqTotal(v), done = tot - missing.length, autoCount = Object.keys(auto).length;
+  var secMiss = {}; missing.forEach(function (m) { secMiss[m.sec] = (secMiss[m.sec] || 0) + 1; });
+  var copyState = !text ? "empty" : copied === text ? "done" : copied ? "again" : "ready";
+
+  function doCopy() {
+    if (!text) return;
+    var t = text;
+    copyText(t).then(function (ok) {
+      if (ok) { setCopied(t); setToast({ msg: missing.length ? "복사됨 · 필수 미입력 " + missing.length + "개가 남아 있습니다" : "복사됨 · EMR에 붙여 넣으세요" }); }
+      else { setSheet(true); setToast({ msg: "자동 복사가 막혔습니다. 기록 칸의 글을 길게 눌러 복사하세요." }); }
+    });
+  }
+
+  // 임시 저장 (지남력 인용은 저장하지 않음)
+  useEffect(function () {
+    if (firstSave.current) { firstSave.current = false; if (init) return; }
+    var ks = Object.keys(v).filter(function (k) { return !NO_SAVE[k]; });
+    if (!ks.length) { lsDel(DK); setSavedAt(null); return; }
+    var o = {}; ks.forEach(function (k) { o[k] = v[k]; });
+    var t = Date.now(); lsSet(DK, JSON.stringify({ t: t, values: o, auto: auto })); setSavedAt(t);
+  }, [v, auto]);
+  useEffect(function () {
+    if (init) setToast({ msg: "이전 입력을 불러왔습니다 (" + hhmm(init.t) + " 저장)", act: "새 환자", run: function () { setConfirm(true); } });
+    function onVis() {
+      if (document.visibilityState !== "visible") return;
+      var raw = lsGet(DK); if (!raw) return;
+      try { var d = JSON.parse(raw); if (Date.now() - d.t > TTL) { lsDel(DK); setV({}); setAuto({}); setCopied(null); setToast({ msg: "마지막 입력 후 4시간이 지나 입력을 지웠습니다" }); } } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", onVis);
+    return function () { document.removeEventListener("visibilitychange", onVis); };
+  }, []);
+  useEffect(function () {
+    var r = document.documentElement;
+    if (theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme);
+    lsSet(TK, theme);
+  }, [theme]);
+  useEffect(function () {
+    if (!toast) return;
+    var id = setTimeout(function () { setToast(null); }, toast.act ? 7000 : 3500);
+    return function () { clearTimeout(id); };
+  }, [toast]);
+  useEffect(function () {
+    if (!sheet && !confirmOpen) return;
+    function onKey(e) { if (e.key === "Escape") { setSheet(false); setConfirm(false); } }
+    document.addEventListener("keydown", onKey);
+    return function () { document.removeEventListener("keydown", onKey); };
+  }, [sheet, confirmOpen]);
+  useEffect(function () {
+    if (!("serviceWorker" in navigator)) return;
+    var had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("./sw.js?v=" + APP_VERSION).catch(function () {});
+    function onChange() { if (had) setToast({ msg: "새 버전이 준비됐습니다", act: "새로고침", run: function () { location.reload(); } }); }
+    navigator.serviceWorker.addEventListener("controllerchange", onChange);
+    return function () { navigator.serviceWorker.removeEventListener("controllerchange", onChange); };
+  }, []);
+
+  var ui = {
+    v: v, auto: auto, info: info, noteOpen: noteOpen, flash: flash, set: set, setMany: setMany,
+    // 같은 버튼을 다시 누르면 선택 해제. 단, All Normal로 채운 값이면 해제 대신 '확인'으로 처리
+    tap: function (k, x) {
+      var cur = vRef.current[k];
+      if (cur === x) { if (autoRef.current[k]) ui.confirmAuto([k]); else set(k, ""); }
+      else set(k, x);
+    },
+    toggleInfo: function (id) { setInfo(function (p) { var n = Object.assign({}, p); n[id] = !p[id]; return n; }); },
+    toggleNote: function (id) { setNoteOpen(function (p) { var n = Object.assign({}, p); n[id] = !p[id]; return n; }); },
+    confirmAuto: function (ks) { setAuto(function (p) { var n = Object.assign({}, p); ks.forEach(function (k) { delete n[k]; }); return n; }); }
   };
+  var panelProps = { text: text, missing: missing, autoCount: autoCount, done: done, tot: tot, copyState: copyState, onCopy: doCopy, onJump: jump, savedAt: savedAt,
+    onConfirmAll: function () { setAuto({}); setToast({ msg: "All Normal로 채운 칸을 모두 확인함으로 바꿨습니다" }); } };
 
-  const getProg=s=>{const t=s.items.length,c=s.items.filter(i=>h(i.id)).length;return{t,c};};
-  let totC=0,totT=0;SECTIONS.forEach(s=>{const p=getProg(s);totC+=p.c;totT+=p.t;});
-
-  const abnormals=[];
-  SECTIONS.forEach(s=>s.items.forEach(item=>{if(isAbn(item,values[item.id]))abnormals.push({label:item.label,value:item.type==="toggle"?(item.invertLabel?"(+)":"(-)"):values[item.id]});}));
-
-  const reset=()=>setV({});
-  const setNorm=()=>{const n={};SECTIONS.filter(s=>s.required).forEach(s=>s.items.forEach(item=>{
-    if(item.condition)return;
-    if(item.type==="toggle")n[item.id]=item.normal;
-    else if(item.type==="select"&&item.normal)n[item.id]=item.normal;
-  }));setV(n);};
-
-  const summary=useMemo(()=>genEMR(values),[values]);
-  const copy=()=>{navigator.clipboard.writeText(summary).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});};
-
-  // Should we show item? (conditional visibility)
-  const showItem=item=>{
-    if(!item.condition)return true;
-    if(item.condition==="sedation")return h("sedation")&&values.sedation!=="None";
-    if(item.condition==="aphasia")return values.language==="Aphasia";
-    if(item.condition==="rigidity")return h("rigidity")&&values.rigidity===true;
-    return true;
-  };
-
-  const pct=totT>0?(totC/totT)*100:0;
-
-  return e("div",{className:"top-safe",style:{maxWidth:540,margin:"0 auto",padding:"12px 8px 100px"}},
-
-    // Header
-    e("div",{style:{background:"linear-gradient(135deg,#0e1e38,#0a1528)",borderRadius:14,padding:"16px 18px",marginBottom:10,border:"1px solid #1a3050"}},
-      e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}},
-        e("div",null,
-          e("div",{style:{fontSize:10,color:"#5b9bd5",fontWeight:700,letterSpacing:2,textTransform:"uppercase",marginBottom:3}},"CNSC Neurologic Exam"),
-          e("div",{style:{fontSize:20,fontWeight:800,color:"#eaf0f8"}},"신경학적 검진 ",e("span",{style:{fontSize:11,fontWeight:500,color:"#6b8aad"}},"v3 · SNUBH"))
-        ),
-        e("div",{style:{display:"flex",gap:5}},
-          e("button",{onClick:setNorm,style:{background:"#122440",border:"1px solid #1e4070",borderRadius:7,color:"#7fb8e8",fontSize:11,padding:"5px 10px",cursor:"pointer",fontWeight:600}},"All Normal"),
-          e("button",{onClick:reset,style:{background:"#1e1010",border:"1px solid #4a2020",borderRadius:7,color:"#e88a8a",fontSize:11,padding:"5px 10px",cursor:"pointer",fontWeight:600}},"Reset")
-        )
-      ),
-      e("div",{style:{display:"flex",alignItems:"center",gap:10}},
-        e("div",{style:{flex:1,height:5,background:"#0d1a2e",borderRadius:3,overflow:"hidden"}},
-          e("div",{style:{width:pct+"%",height:"100%",background:"linear-gradient(90deg,#3a8fd4,#4caf7a)",borderRadius:3,transition:"width 0.3s"}})
-        ),
-        e("span",{style:{fontSize:12,color:"#6e8a9e",fontWeight:600}},totC+"/"+totT)
-      )
-    ),
-
-    // Abnormal banner
-    abnormals.length>0&&e("div",{style:{background:"#1a1008",border:"1px solid #4a3018",borderRadius:10,padding:"10px 14px",marginBottom:10}},
-      e("div",{style:{fontSize:11,fontWeight:700,color:"#f0a030",marginBottom:5,display:"flex",alignItems:"center",gap:5}},e(Alrt)," 이상소견 ("+abnormals.length+")"),
-      abnormals.map((f,i)=>e("div",{key:i,style:{fontSize:12,color:"#e8c080",lineHeight:1.7}},"• "+f.label+": ",e("b",null,f.value)))
-    ),
-
-    // Sections
-    SECTIONS.map(section=>{
-      const prog=getProg(section);
-      const isColl=collapsed[section.id];
-      return e("div",{key:section.id,style:{background:"#0b1220",borderRadius:12,marginBottom:8,border:"1px solid #151f30",overflow:"hidden"}},
-        e("button",{onClick:()=>tc(section.id),style:{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 14px",background:"none",border:"none",cursor:"pointer",color:"#dde4ee"}},
-          e("div",{style:{display:"flex",alignItems:"center",gap:6}},
-            e("span",{style:{fontSize:14,fontWeight:700}},section.title),
-            section.required?e("span",{className:"tag tag-snubh"},"필수"):e("span",{className:"tag tag-opt"},"선택")
-          ),
-          e("div",{style:{display:"flex",alignItems:"center",gap:8}},
-            e("span",{style:{fontSize:11,fontWeight:600,color:prog.c===prog.t&&prog.c>0?"#4caf7a":"#4a5568"}},prog.c+"/"+prog.t),
-            e("span",{style:{fontSize:14,transition:"transform 0.2s",transform:isColl?"rotate(-90deg)":"rotate(0)",color:"#4a5568"}},"▾")
-          )
-        ),
-        // SNUBH note for optional sections
-        !isColl&&section.snubhNote&&e("div",{style:{margin:"0 12px 8px",padding:"6px 10px",background:"#0a1818",border:"1px solid #1a3030",borderRadius:6,fontSize:11,color:"#5a9a7a",lineHeight:1.5}},"💡 "+section.snubhNote),
-        !isColl&&e("div",{style:{padding:"0 10px 10px"}},
-          section.items.filter(showItem).map(item=>{
-            const val=values[item.id];
-            const abn=isAbn(item,val);
-            const showInfo=infos[item.id];
-            return e("div",{key:item.id,style:{padding:"8px 10px",marginBottom:4,borderRadius:8,
-              background:abn===true?"rgba(240,80,30,0.06)":abn===false?"rgba(76,175,122,0.05)":"transparent",
-              border:abn===true?"1px solid rgba(240,80,30,0.18)":"1px solid transparent"}},
-              e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:5}},
-                e("div",{style:{display:"flex",alignItems:"center",gap:6,flex:1,minWidth:0}},
-                  abn===false&&e("span",{style:{color:"#4caf7a",flexShrink:0}},e(Chk)),
-                  abn===true&&e("span",{style:{color:"#e86040",flexShrink:0}},e(Alrt)),
-                  e("span",{style:{fontSize:13,fontWeight:600,color:"#c8d0dc"}},item.label),
-                  (item.cn||item.segment)&&e("span",{style:{fontSize:9,color:"#5b7a9d",background:"#0d1828",borderRadius:4,padding:"1px 5px",fontWeight:600,flexShrink:0,marginLeft:3}},item.cn||item.segment)
-                ),
-                item.info&&e("button",{onClick:()=>ti(item.id),style:{background:showInfo?"#152a45":"transparent",border:showInfo?"1px solid #1e4070":"1px solid transparent",borderRadius:6,cursor:"pointer",color:showInfo?"#7fb8e8":"#3a5068",padding:"3px 6px",display:"flex",alignItems:"center",fontSize:10,fontWeight:600,flexShrink:0,marginLeft:4}},e(Inf))
-              ),
-              showInfo&&item.info&&e(InfoPanel,{info:item.info}),
-              item.type==="select"&&e("select",{value:val||"",onChange:ev=>sv(item.id,ev.target.value),style:{width:"100%",padding:"8px 10px",borderRadius:6,border:"1px solid #151f30",background:"#060b14",color:val?(abn?"#e8885a":"#80c4a0"):"#3a5068",fontSize:12,fontWeight:500,outline:"none"}},
-                e("option",{value:""},"-- 선택 --"),item.options.map(o=>e("option",{key:o,value:o},o))
-              ),
-              item.type==="toggle"&&e("div",{style:{display:"flex",gap:6}},
-                [true,false].map(bv=>{const isA=val===bv;const isThisAbn=item.invertLabel?bv===true:bv===false;
-                  return e("button",{key:String(bv),onClick:()=>sv(item.id,bv),style:{flex:1,padding:"7px 0",borderRadius:6,fontSize:12,fontWeight:600,cursor:"pointer",transition:"all 0.15s",
-                    background:isA?(isThisAbn?"rgba(240,80,30,0.12)":"rgba(76,175,122,0.12)"):"#080e1a",
-                    border:isA?(isThisAbn?"1px solid #c06030":"1px solid #4caf7a"):"1px solid #151f30",
-                    color:isA?(isThisAbn?"#e88860":"#6dc09a"):"#3a5068"}},bv?"(+)":"(-)");})
-              ),
-              item.type==="text"&&e("input",{type:"text",placeholder:item.placeholder||"",value:val||"",onChange:ev=>sv(item.id,ev.target.value),style:{width:"100%",padding:"8px 10px",borderRadius:6,border:"1px solid #151f30",background:"#060b14",color:"#80c4a0",fontSize:12,outline:"none"}})
-            );
-          })
-        )
-      );
-    }),
-
-    // Preview
-    preview&&totC>0&&e("div",{style:{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.85)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:16},onClick:()=>setPreview(false)},
-      e("div",{style:{background:"#0b1220",borderRadius:14,padding:"18px 20px",maxWidth:480,width:"100%",maxHeight:"80vh",overflow:"auto",border:"1px solid #1a3050"},onClick:ev=>ev.stopPropagation()},
-        e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}},
-          e("span",{style:{fontSize:14,fontWeight:700,color:"#7fb8e8"}},"📄 EMR 복사 미리보기"),
-          e("button",{onClick:()=>setPreview(false),style:{background:"none",border:"none",color:"#5a6a7a",fontSize:18,cursor:"pointer"}},"✕")
-        ),
-        e("div",{style:{fontSize:10,color:"#c09040",marginBottom:8,padding:"4px 8px",background:"#1a1008",borderRadius:4}},"⚠️ 결론 미포함 (SNUBH 기준: NP는 결론 기재하지 않음)"),
-        e("pre",{style:{fontFamily:"'D2Coding','Consolas',monospace",fontSize:12.5,color:"#c8d8e8",lineHeight:1.7,whiteSpace:"pre-wrap",wordBreak:"break-word",background:"#060b14",borderRadius:8,padding:"14px 16px",border:"1px solid #151f30",margin:0}},summary),
-        e("div",{style:{display:"flex",gap:8,marginTop:12}},
-          e("button",{onClick:copy,style:{flex:1,background:copied?"#2a6e3a":"linear-gradient(135deg,#1258a8,#0a3a7a)",color:"white",border:"none",borderRadius:10,padding:"12px 0",fontSize:13,fontWeight:700,cursor:"pointer"}},copied?"✓ 복사 완료!":"📋 클립보드에 복사"),
-          e("button",{onClick:()=>setPreview(false),style:{padding:"12px 18px",background:"#151f30",border:"1px solid #1a3050",borderRadius:10,color:"#7a8a9a",fontSize:13,fontWeight:600,cursor:"pointer"}},"닫기")
-        )
-      )
-    ),
-
-    // Bottom bar
-    totC>0&&e("div",{className:"bottom-bar",style:{position:"fixed",bottom:0,left:0,right:0,background:"linear-gradient(to top,#060b14 70%,transparent)",padding:"12px 16px 16px",zIndex:100,display:"flex",justifyContent:"center",gap:8}},
-      e("button",{onClick:()=>setPreview(true),style:{background:"linear-gradient(135deg,#1a3050,#0e1e38)",color:"#7fb8e8",border:"1px solid #1a3a5f",borderRadius:22,padding:"11px 20px",fontSize:13,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 16px rgba(0,0,0,0.4)"}},"👁 미리보기"),
-      e("button",{onClick:copy,style:{background:copied?"#2a6e3a":"linear-gradient(135deg,#1258a8,#0a3a7a)",color:"white",border:"none",borderRadius:22,padding:"11px 22px",fontSize:13,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 20px rgba(18,88,168,0.4)"}},copied?"✓ 복사됨":"📋 복사")
-    )
-  );
+  return h(Frag, null,
+    h("header", { className: "top" },
+      h("div", { className: "top-in" },
+        h("div", { className: "top-row" },
+          h("div", { className: "brand" }, h("span", { className: "brand-t" }, "신경학적 검진"), h("span", { className: "ver" }, "v" + APP_VERSION)),
+          h("button", { type: "button", className: "btn icon ghost", title: "화면: " + THEME_LABEL[theme], "aria-label": "화면 밝기 바꾸기 (지금: " + THEME_LABEL[theme] + ")", onClick: function () { setTheme(THEME_NEXT[theme]); } }, h(Ico, { n: THEME_ICON[theme], s: 20 })),
+          h("button", { type: "button", className: "btn", onClick: allNormal }, "All Normal"),
+          h("button", { type: "button", className: "btn danger", onClick: function () { setConfirm(true); } }, "새 환자")),
+        h("nav", { className: "tabs", "aria-label": "섹션 이동" }, SECTIONS.map(function (s) {
+          var m = secMiss[s.id] || 0;
+          return h("button", { type: "button", key: s.id, className: "tab", onClick: function () { if (s.optional) setExtraOpen(true); jump("sec-" + s.id); } },
+            s.nav, s.optional ? null : h("span", { className: "st" + (m ? "" : " done"), "aria-label": m ? "미입력 " + m : "완료" }, m ? m : h(Ico, { n: "check", s: 13 })));
+        }))),
+      h("div", { className: "prog", role: "progressbar", "aria-label": "필수 항목 입력", "aria-valuemin": 0, "aria-valuemax": tot, "aria-valuenow": done }, h("i", { style: { width: (tot ? done / tot * 100 : 0) + "%" } }))),
+    h("div", { className: "layout" },
+      h("main", { className: "form" },
+        h("div", { className: "quick" },
+          h("button", { type: "button", className: "qbtn" + (v.obey === "0" ? " on" : ""), "aria-pressed": v.obey === "0", onClick: applyOCNo }, h("b", null, "O-C 불가"), h("span", null, "EOM→VOR, VFD→threatening, Sensory→noxious")),
+          h("button", { type: "button", className: "qbtn" + (v.lang === "intub" ? " on" : ""), "aria-pressed": v.lang === "intub", onClick: applyIntub }, h("b", null, "Intubated"), h("span", null, "Language, Tongue/Uvula/SPE, GCS V→T"))),
+        abn.length || warns.length ? h("section", { className: "sum", "aria-label": "이상 소견 요약" },
+          abn.length ? h("div", { className: "sum-h" }, h(Ico, { n: "alert" }), "이상 소견 " + abn.length) : null,
+          abn.length ? h("div", { className: "chips" }, abn.map(function (a) { return h("button", { type: "button", key: a.id, className: "chip", onClick: function () { jump("it-" + a.id, true); } }, h("small", null, a.sec), a.text); })) : null,
+          warns.length ? h("div", { className: "warn-list" }, warns.map(function (w, i) { return h("div", { key: i, className: "warn-item" }, "확인 권장 · " + w); })) : null) : null,
+        SECTIONS.map(function (s) {
+          if (s.optional) return h("section", { key: s.id, className: "card", id: "sec-" + s.id },
+            h("button", { type: "button", className: "card-h toggle", "aria-expanded": extraOpen, onClick: function () { setExtraOpen(!extraOpen); } },
+              h("h2", null, s.title), h("span", { className: "chev" + (extraOpen ? " open" : "") }, h(Ico, { n: "chev", s: 20 }))),
+            extraOpen ? h("div", { className: "card-note" }, s.note) : null,
+            extraOpen ? s.items.filter(function (it) { return visible(it, v); }).map(function (it) { return h(ItemView, { key: it.id, it: it, ui: ui }); }) : null);
+          var m = secMiss[s.id] || 0;
+          return h("section", { key: s.id, className: "card", id: "sec-" + s.id },
+            h("div", { className: "card-h" }, h("h2", null, s.title), h("span", { className: "sec-stat" + (m ? "" : " done") }, m ? "미입력 " + m : "완료")),
+            s.items.filter(function (it) { return visible(it, v); }).map(function (it) { return h(ItemView, { key: it.id, it: it, ui: ui }); }));
+        }),
+        h("footer", { className: "foot" }, "v" + APP_VERSION + " · 결론(impression)은 기록하지 않음 · NP 수가 범위 1~4번", h("br"), "SNUBH EICU2 · 입력은 이 기기에만 임시 저장 (4시간)")),
+      h("aside", { className: "side", "aria-label": "EMR 기록" }, h(EmrPanel, panelProps))),
+    h("div", { className: "bbar" },
+      h("button", { type: "button", className: "btn", onClick: function () { setSheet(true); } }, "기록 보기", missing.length ? h("span", { className: "badge" }, "미입력 " + missing.length) : null),
+      h("button", { type: "button", className: "btn primary" + (copyState === "done" ? " copied" : ""), disabled: copyState === "empty", onClick: doCopy },
+        copyState === "done" ? h(Frag, null, h(Ico, { n: "check" }), "복사됨") : copyState === "again" ? "다시 복사" : "복사")),
+    sheet ? h(Frag, null,
+      h("div", { className: "scrim", onClick: function () { setSheet(false); } }),
+      h("div", { className: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "EMR 기록" },
+        h("div", { className: "sheet-top" }, h("b", null, "기록 보기"), h("button", { type: "button", className: "btn icon ghost", "aria-label": "닫기", onClick: function () { setSheet(false); } }, h(Ico, { n: "x", s: 20 }))),
+        h(EmrPanel, panelProps))) : null,
+    confirmOpen ? h(Frag, null,
+      h("div", { className: "scrim", onClick: function () { setConfirm(false); } }),
+      h("div", { className: "dialog", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "dlg-t" },
+        h("b", { id: "dlg-t" }, "새 환자를 시작할까요?"),
+        h("p", null, "지금 입력한 내용을 모두 지웁니다. 지운 직후에는 되돌릴 수 있습니다."),
+        h("div", { className: "dialog-btns" },
+          h("button", { type: "button", className: "btn", onClick: function () { setConfirm(false); } }, "취소"),
+          h("button", { type: "button", className: "btn danger-fill", autoFocus: true, onClick: newPatient }, "지우고 시작")))) : null,
+    toast ? h("div", { className: "toast", role: "status", "aria-live": "polite" }, h("span", null, toast.msg),
+      toast.act ? h("button", { type: "button", onClick: function () { var r = toast.run; setToast(null); if (r) r(); } }, toast.act) : null) : null);
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(e(App));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+})();
 </script>
 </body>
 </html>
